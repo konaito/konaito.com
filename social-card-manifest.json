@@ -360,20 +360,20 @@
       "imageAlt": "AIによりプログラミングというスキルが陳腐化されていくこの世界で「僕たちはどう生きるか」 — konaito.com"
     },
     "hacking": {
-      "title": "日本企業「ハッキングされないでくれ」ランキング",
+      "title": "情報漏洩で失うものから考える「ハッキングされないでくれ」ランキング",
       "lines": [
-        "日本企業",
+        "情報漏洩で失うものから考える",
         "「ハッキングされないでくれ」",
         "ランキング"
       ],
-      "fontSize": 74,
-      "lineHeight": 97.68,
+      "fontSize": 73,
+      "lineHeight": 96.36,
       "layoutSource": "manual",
       "emergencyBreaks": 0,
-      "maxLineWidth": 1031.56005859375,
-      "bytes": 53828,
-      "sha256": "42d2af64f8f41c94deb01a7db410a64c20fc4c58fc9c51d39d63ed2701d4990f",
-      "imageAlt": "日本企業「ハッキングされないでくれ」ランキング — konaito.com"
+      "maxLineWidth": 1019.8099975585938,
+      "bytes": 77069,
+      "sha256": "0038766c9629abdedc99f06ed3ec674617916a6bb89e745265e560536d9c3e52",
+      "imageAlt": "情報漏洩で失うものから考える「ハッキングされないでくれ」ランキング — konaito.com"
     },
     "jev-definer": {
       "title": "Jevは「判断するAI」そのものになれるか？Decisions APIとDiffusionGemmaが突きつける問い",

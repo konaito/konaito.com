@@ -68,6 +68,9 @@ export function validateSEO(){
         const id=file.split('/')[1],body=bodies.find(b=>b.id===id);
         assert.equal(article.isBasedOn,body.sourceUrl);
         assert.equal(article.datePublished,config.articlePublicationDate,'On-site publication is distinct from the original source date');
+        const metadata=articles.find(a=>a.id===id);
+        assert.equal(article.dateModified,metadata.siteModifiedTimestamp,'Only an actual site revision adds dateModified');
+        if(metadata.siteModifiedTimestamp) assert.ok(html.includes(`更新 <time datetime="${metadata.siteModifiedTimestamp}">`),'Revised pages visibly distinguish the revision from first publication');
         assert.ok(article.citation.length>0);assert.equal(article.author['@id'],new URL('#author',base).href);
       }
     }

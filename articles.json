@@ -676,8 +676,8 @@
   },
   {
     "id": "hacking",
-    "title": "日本企業「ハッキングされないでくれ」ランキング",
-    "summary": "情報漏洩を、件数や金銭被害だけでなく、失われる生活や取り返しのつかなさから考える。企業が何を預かり、何を残す必要があるのかを問う。",
+    "title": "情報漏洩で失うものから考える「ハッキングされないでくれ」ランキング",
+    "summary": "健康、本人確認、家族、交友関係。情報が漏れたときに何を失うのかを、業界と情報の種類ごとに考える。個別企業の安全性ではなく、生活への影響と取り返しのつかなさに目を向ける。",
     "priority": 24,
     "primarySourceUrl": "https://qiita.com/konaito/items/16a6d2c5da7d144efe95",
     "sources": [
@@ -688,7 +688,7 @@
         "publishedAt": "2026-10-02",
         "publishedAtVerified": true,
         "publishedTimestamp": "2026-10-02T19:12:24+09:00",
-        "modifiedTimestamp": "2026-10-02T22:45:04+09:00"
+        "modifiedTimestamp": "2026-10-15T04:44:50Z"
       }
     ],
     "earliestPublishedAt": "2026-10-02",
@@ -696,7 +696,8 @@
     "categories": [
       "life",
       "society"
-    ]
+    ],
+    "siteModifiedTimestamp": "2026-10-15T04:12:08Z"
   },
   {
     "id": "jev-definer",

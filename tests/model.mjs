@@ -12,4 +12,6 @@ assert.throws(()=>prepareArticles(mutate(a=>a[0].id='../unsafe')),/article id/);
 assert.throws(()=>prepareArticles(mutate(a=>a[0].sources[0].url='http://x.com/test')),/Non-HTTPS/);
 assert.throws(()=>prepareArticles(mutate(a=>a[0].earliestPublishedAt='2000-01-01')),/Earliest publication mismatch/);
 assert.throws(()=>prepareArticles(mutate(a=>a[0].sources[0].publishedAt='2020-01-01')),/normalized to JST/);
+assert.throws(()=>prepareArticles(mutate(a=>a[0].siteModifiedTimestamp='not-a-date')),/Invalid absolute publication timestamp/);
+assert.throws(()=>prepareArticles(mutate(a=>a[0].siteModifiedTimestamp='2026-10-15')),/Invalid absolute publication timestamp/);
 console.log('Article model regression checks passed.');

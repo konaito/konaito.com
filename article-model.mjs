@@ -19,6 +19,7 @@ export function prepareArticles(input) {
   return input.map(article => {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(article.id || '') || ids.has(article.id)) throw new Error(`Duplicate or missing article id: ${article.id}`);
     ids.add(article.id);
+    if (article.siteModifiedTimestamp !== undefined) jstDate(article.siteModifiedTimestamp);
     if (!article.title || !article.summary) throw new Error(`Incomplete content entry: ${article.id}`);
     if (!Array.isArray(article.categories) || !article.categories.length || new Set(article.categories).size !== article.categories.length || article.categories.some(category => !Object.hasOwn(categoryNames, category))) throw new Error(`Invalid categories: ${article.id}`);
     if (!article.categories.includes(article.primaryCategory)) throw new Error(`Primary category must be in categories: ${article.id}`);

@@ -58,3 +58,4 @@
 
 .entry-content .entry-categories{font-size:11px;line-height:1.8;color:var(--muted);margin-top:9px}
 .entry-categories span{padding:0 4px;color:#999}
+.theme-links{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 0 6px;font-size:12px;line-height:1.8;color:var(--muted)}.theme-links a{color:var(--muted);text-decoration:underline;text-decoration-color:#cfcfcf;text-underline-offset:3px}.theme-links a[aria-current="page"]{color:var(--ink);font-weight:600;text-decoration-color:var(--ink)}.article-pager{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}.pager-link{display:block;font-size:14px;line-height:1.65}.pager-link span{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}.pager-older{text-align:right}@media(max-width:600px){.pager-older{text-align:left}}

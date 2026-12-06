@@ -41,49 +41,93 @@ const titleHTML=a=>{
   return entry.phrases.map(esc).join('<wbr>');
 };
 const articlePath=id=>`articles/${id}/`;
+const themePath=category=>`themes/${category}/`;
 const articleHref=a=>bodyById.has(a.id)?local(articlePath(a.id)):a.primarySourceUrl;
 const themeNames=categoryNames;
-const person={'@type':'Person','@id':absolute('#author'),name:'内藤剛汰',alternateName:'konaito',url:'https://konaito.github.io/',sameAs:['https://github.com/konaito','https://note.com/konaito','https://x.com/konaito_copilot','https://qiita.com/konaito']};
+const themeKeys=Object.keys(categoryNames);
+const organization={'@type':'Organization',name:'合同会社FYBE.jp',url:'https://www.fybe.jp/'};
+const person={'@type':'Person','@id':absolute('#author'),name:'内藤剛汰',alternateName:'konaito',url:'https://konaito.github.io/',worksFor:organization,sameAs:['https://github.com/konaito','https://note.com/konaito','https://x.com/konaito_copilot','https://qiita.com/konaito']};
 const website={'@type':'WebSite','@id':absolute('#website'),url:siteUrl,name:'konaito',alternateName:'konaito — 文章と記録',inLanguage:'ja',publisher:{'@id':person['@id']}};
-const rows=articles.map(a=>{
+const renderArticleRows=list=>list.map(a=>{
   const sourceLinks=a.sources.map(source=>`<a class="source-link" href="${esc(source.url)}" target="_blank" rel="noopener noreferrer"${source.publishedAtVerified?` title="公開日：${esc(date(source.publishedAt))}（日本時間）"`:''} aria-label="${esc(a.title)}を${esc(source.label||source.platform)}で読む">${esc(source.label||source.platform)}</a>`).join('<span class="source-divider" aria-hidden="true">/</span>');
   return `<article class="article-entry" id="${esc(a.id)}" data-categories="${esc(a.categories.join(' '))}"><time datetime="${esc(a.earliestPublishedAt)}" title="最初の公開日（日本時間）">${esc(date(a.earliestPublishedAt))}</time><div class="entry-content"><h2 class="balanced-title"><a href="${esc(articleHref(a))}">${titleHTML(a)}</a></h2><p>${esc(a.summary)}</p><p class="entry-categories" aria-label="カテゴリ">${[a.primaryCategory,...a.categories.filter(category=>category!==a.primaryCategory)].map(category=>esc(categoryNames[category])).join('<span aria-hidden="true"> / </span>')}</p><div class="source-links" aria-label="掲載元"><span class="source-caption">掲載元${a.sources.length>1?`（${a.sources.length}）`:''}</span>${sourceLinks}</div></div></article>`;
 }).join('\n');
+const renderThemeNav=(current=null)=>`<nav class="theme-links" aria-label="テーマ別アーカイブ">${themeKeys.map(category=>{
+  const count=articles.filter(a=>a.categories.includes(category)).length;
+  return `<a href="${esc(local(themePath(category)))}"${current===category?' aria-current="page"':''}>${esc(themeNames[category])}（${count}）</a>`;
+}).join('')}</nav>`;
+const rows=renderArticleRows(articles);
 const template=read('template.html');
-function render({title,description,relative='',content,graph=[],notFound=false,script=false,imageId='index',imageAlt='konaito — 文章と記録'}){
+function render({title,description,relative='',content,graph=[],notFound=false,script=false,imageId='index',imageAlt='konaito — 文章と記録',ogType='website',articleMeta=''}){
   const canonical=absolute(relative);
   const imagePath=`og/${imageId}.png`;
   const imageExists=fs.existsSync(path.join(root,'assets',imagePath));
   if(!imageExists&&!notFound)throw new Error(`Missing social card: ${imagePath}`);
   const socialImage=imageExists?`<meta property="og:image" content="${assetURL(imagePath)}">\n  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">\n  <meta property="og:image:alt" content="${esc(imageAlt)}">\n  <meta name="twitter:image" content="${assetURL(imagePath)}">\n  <meta name="twitter:image:alt" content="${esc(imageAlt)}">`:'';
-  const values={SOCIAL_IMAGE:socialImage,TWITTER_CARD:imageExists?'summary_large_image':'summary',PAGE_TITLE:esc(title),DESCRIPTION:esc(description),ROBOTS:notFound||!config.indexable?'noindex,follow':'index,follow,max-image-preview:large',CANONICAL_URL:esc(canonical),CANONICAL_TAG:notFound?'':`<link rel="canonical" href="${esc(canonical)}">`,STYLE_URL:esc(assetPath('style.css')),HOME_PATH:esc(local('')),MAIN_CONTENT:content,PAGE_SCRIPT:script?`<script src="${assetPath('script.js')}" defer></script>`:'',STRUCTURED_DATA:graph.length?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c')}</script>`:''};
+  const feedLink=config.indexable?`<link rel="alternate" type="application/atom+xml" title="konaito — 文章と記録" href="${esc(absolute('feed.xml'))}">`:'';
+  const values={SOCIAL_IMAGE:socialImage,TWITTER_CARD:imageExists?'summary_large_image':'summary',PAGE_TITLE:esc(title),DESCRIPTION:esc(description),ROBOTS:notFound||!config.indexable?'noindex,follow':'index,follow,max-image-preview:large',CANONICAL_URL:esc(canonical),CANONICAL_TAG:notFound?'':`<link rel="canonical" href="${esc(canonical)}">`,FEED_LINK:feedLink,OG_TYPE:esc(ogType),ARTICLE_META:articleMeta,STYLE_URL:esc(assetPath('style.css')),HOME_PATH:esc(local('')),MAIN_CONTENT:content,PAGE_SCRIPT:script?`<script src="${assetPath('script.js')}" defer></script>`:'',STRUCTURED_DATA:graph.length?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c')}</script>`:''};
   // One pass prevents article text from being interpreted as template syntax.
   return template.replace(/{{([A-Z_]+)}}/g,(_,key)=>{if(!(key in values))throw new Error(`Unknown template token ${key}`);return values[key];});
 }
-const title='konaito | AI・仕事・暮らしの文章と技術の記録';
-const description='内藤剛汰（konaito）がnote・X・Qiitaに掲載した文章の一覧。AIと仕事、人間と暮らし、社会と未来、技術の実験をテーマに、紹介文・初回公開日・各掲載元をまとめています。';
-const homeContent=read('template-index.html').replace('<!--PUBLICATION_CHART-->',renderPublicationChart(articles)).replace('<!--ARTICLE_CARDS-->',rows).replaceAll('{{HOME_PATH}}',esc(local('')));
+const title='konaito（内藤剛汰）| AI・仕事・暮らしの文章と技術の記録';
+const description=`内藤剛汰（konaito）がnote・X・Qiitaに掲載した全${articles.length}本の文章を全文収録。AIと仕事・人間と暮らし・社会と未来・技術を試すの4テーマ別に、初回公開日と各掲載元をまとめて読めます。`;
+const homeContent=read('template-index.html').replace('<!--PUBLICATION_CHART-->',renderPublicationChart(articles)).replace('<!--THEME_LINKS-->',renderThemeNav()).replace('<!--ARTICLE_CARDS-->',rows).replaceAll('{{HOME_PATH}}',esc(local('')));
 const homeGraph=[person,website,{'@type':'CollectionPage','@id':absolute('#page'),url:siteUrl,name:title,description,inLanguage:'ja',isPartOf:{'@id':website['@id']},about:{'@id':person['@id']},mainEntity:{'@type':'ItemList',numberOfItems:articles.length,itemListElement:articles.map((a,i)=>({'@type':'ListItem',position:i+1,name:a.title,url:bodyById.has(a.id)?absolute(articlePath(a.id)):a.primarySourceUrl}))}}];
 const pages=[{relative:'',html:render({title,description,content:homeContent,graph:homeGraph,script:true})}];
-for(const a of readableArticles){
+for(const category of themeKeys){
+  const themeArticles=articles.filter(a=>a.categories.includes(category));
+  const relative=themePath(category);
+  const label=themeNames[category];
+  const pageTitle=`${label}の記事一覧 | konaito（内藤剛汰）`;
+  const themeDescription=`内藤剛汰（konaito）による「${label}」テーマの記事一覧（全${themeArticles.length}本）。note・X・Qiita掲載の文章を、初回公開日・編集要約・各掲載元とともにまとめています。`;
+  const content=`<nav class="breadcrumbs" aria-label="パンくず"><a href="${local('')}">記事一覧</a><span aria-hidden="true"> / </span><span>${esc(label)}</span></nav>
+<section class="theme-archive" aria-labelledby="theme-heading"><div class="list-header"><h1 id="theme-heading">${esc(label)}の記事一覧（${themeArticles.length}本）</h1></div>
+${renderThemeNav(category)}
+<div class="article-list">${renderArticleRows(themeArticles)}</div></section>
+<p class="back-link"><a href="${local('')}">すべての記事一覧に戻る</a><a href="#top">先頭へ戻る</a></p>`;
+  const graph=[person,website,{'@type':'CollectionPage','@id':absolute(relative)+'#page',url:absolute(relative),name:pageTitle,description:themeDescription,inLanguage:'ja',isPartOf:{'@id':website['@id']},about:{'@id':person['@id']},breadcrumb:{'@id':absolute(relative)+'#breadcrumb'},mainEntity:{'@type':'ItemList',numberOfItems:themeArticles.length,itemListElement:themeArticles.map((a,i)=>({'@type':'ListItem',position:i+1,name:a.title,url:bodyById.has(a.id)?absolute(articlePath(a.id)):a.primarySourceUrl}))}},{'@type':'BreadcrumbList','@id':absolute(relative)+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'記事一覧',item:siteUrl},{'@type':'ListItem',position:2,name:label,item:absolute(relative)}]}];
+  pages.push({relative,html:render({title:pageTitle,description:themeDescription,relative,content,graph,imageId:'index',imageAlt:`${label} | konaito — 文章と記録`})});
+}
+const primaryGroups=new Map(themeKeys.map(category=>[category,readableArticles.filter(a=>a.primaryCategory===category)]));
+for(let idx=0;idx<readableArticles.length;idx++){
+  const a=readableArticles[idx];
   const body=bodyById.get(a.id);
   const relative=articlePath(a.id);
   const pageTitle=`${a.title} | konaito`;
   const description=a.summary;
   const sourceList=a.sources.map(s=>`<li><a href="${esc(s.url)}">${esc(s.label||s.platform)}の掲載版</a><span>公開：<time datetime="${esc(s.publishedTimestamp)}">${date(s.publishedAt)}</time>（日本時間）</span></li>`).join('');
-  const relatedArticles=readableArticles.filter(other=>other.id!==a.id && other.primaryCategory===a.primaryCategory).slice(0,3);
+  // Circularly select the next 3 articles in the same primary category so every article receives balanced internal links.
+  const group=primaryGroups.get(a.primaryCategory)||[];
+  const pos=group.findIndex(other=>other.id===a.id);
+  const relatedArticles=[];
+  for(let offset=1;offset<group.length && relatedArticles.length<3;offset++){
+    relatedArticles.push(group[(pos+offset)%group.length]);
+  }
   const related=relatedArticles.map(target=>`<li><a href="${esc(local(articlePath(target.id)))}">${esc(target.title)}</a><p>${esc(target.summary)}</p></li>`).join('');
+  const newerArticle=idx>0?readableArticles[idx-1]:null;
+  const olderArticle=idx<readableArticles.length-1?readableArticles[idx+1]:null;
+  const pagerItems=[
+    newerArticle?`<a class="pager-link pager-newer" href="${esc(local(articlePath(newerArticle.id)))}"><span>新しい記事</span>${esc(newerArticle.title)}</a>`:'',
+    olderArticle?`<a class="pager-link pager-older" href="${esc(local(articlePath(olderArticle.id)))}"><span>前の記事</span>${esc(olderArticle.title)}</a>`:''
+  ].filter(Boolean).join('');
+  const pager=pagerItems?`<nav class="article-pager" aria-label="前後の記事">${pagerItems}</nav>`:'';
   const toc=body.toc?.length?`<details class="table-of-contents"><summary>目次</summary><ol>${body.toc.filter(h=>h.level<=3).map(h=>`<li class="toc-level-${h.level}"><a href="#${esc(h.id)}">${esc(h.text)}</a></li>`).join('')}</ol></details>`:'';
   const source=body.sourceUrl;
   const revisedDate=a.siteModifiedTimestamp?jstDate(a.siteModifiedTimestamp):null;
   const preferredPlatform=a.sources.find(s=>s.url===source).platform;
-  const content=`<nav class="breadcrumbs" aria-label="パンくず"><a href="${local('')}">記事一覧</a><span aria-hidden="true"> / </span><span>${themeNames[a.primaryCategory]}</span></nav>
-<article class="reading-page"><header class="article-header"><p class="eyebrow">${themeNames[a.primaryCategory]}</p><h1 class="balanced-title">${titleHTML(a)}</h1><p class="publication"><a href="https://konaito.github.io/" rel="author">konaito</a><span aria-hidden="true"> · </span>初出 <time datetime="${a.earliestPublishedAt}">${date(a.earliestPublishedAt)}</time>${revisedDate?`<span aria-hidden="true"> · </span>更新 <time datetime="${esc(a.siteModifiedTimestamp)}">${date(revisedDate)}</time>`:''}</p><p class="source-edition"><a href="${esc(source)}">${preferredPlatform}掲載版</a>${revisedDate?'をもとに改訂':'の本文を収録'}</p></header>
+  const themeLinksHtml=[a.primaryCategory,...a.categories.filter(category=>category!==a.primaryCategory)].map(category=>`<a href="${esc(local(themePath(category)))}">${esc(themeNames[category])}</a>`).join('<span aria-hidden="true"> / </span>');
+  const content=`<nav class="breadcrumbs" aria-label="パンくず"><a href="${local('')}">記事一覧</a><span aria-hidden="true"> / </span><a href="${esc(local(themePath(a.primaryCategory)))}">${esc(themeNames[a.primaryCategory])}</a></nav>
+<article class="reading-page"><header class="article-header"><p class="eyebrow">${themeLinksHtml}</p><h1 class="balanced-title">${titleHTML(a)}</h1><p class="publication"><a href="https://konaito.github.io/" rel="author">konaito</a><span aria-hidden="true"> · </span>初出 <time datetime="${a.earliestPublishedAt}">${date(a.earliestPublishedAt)}</time>${revisedDate?`<span aria-hidden="true"> · </span>更新 <time datetime="${esc(a.siteModifiedTimestamp)}">${date(revisedDate)}</time>`:''}</p><p class="source-edition"><a href="${esc(source)}">${preferredPlatform}掲載版</a>${revisedDate?'をもとに改訂':'の本文を収録'}</p></header>
 ${toc}<div class="article-body">${formatArticleBody(body)}</div>
 <section class="article-provenance" aria-labelledby="sources"><h2 id="sources">掲載元</h2><ul class="publication-sources">${sourceList}</ul><p class="summary-note">初出・各掲載版の日付は日本時間です。このサイトへの本文掲載：<time datetime="${esc(config.articlePublicationDate)}">${date(config.articlePublicationDate)}</time>。${revisedDate?'本文は掲載元をもとに著者の方針で改訂したものです。':'本文は取得時点の掲載版です。'}原文の段落・見出しをもとに表示し、外部プレーヤーなどの埋め込みは掲載元へのリンクで案内しています。</p></section>
-<section class="related-section" aria-labelledby="related"><h2 id="related">あわせて読む</h2><ul class="related-reading">${related}</ul></section><p class="back-link"><a href="${local('')}#${a.id}">記事一覧に戻る</a><a href="#top">先頭へ戻る</a></p></article>`;
-  const graph=[person,website,{'@type':'WebPage','@id':absolute(relative)+'#page',url:absolute(relative),name:pageTitle,description,inLanguage:'ja',isPartOf:{'@id':website['@id']},mainEntity:{'@id':absolute(relative)+'#article'},breadcrumb:{'@id':absolute(relative)+'#breadcrumb'}},{'@type':'Article','@id':absolute(relative)+'#article',headline:a.title,description,inLanguage:'ja',mainEntityOfPage:{'@id':absolute(relative)+'#page'},author:{'@id':person['@id']},publisher:{'@id':person['@id']},datePublished:config.articlePublicationDate,...(a.siteModifiedTimestamp?{dateModified:a.siteModifiedTimestamp}:{}),isBasedOn:source,citation:a.sources.map(s=>s.url),...(fs.existsSync(path.join(root,'assets',`og/${a.id}.png`))?{image:[assetURL(`og/${a.id}.png`)]}:{})},{'@type':'BreadcrumbList','@id':absolute(relative)+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'記事一覧',item:siteUrl},{'@type':'ListItem',position:2,name:a.title,item:absolute(relative)}]}];
-  pages.push({relative,html:render({title:pageTitle,description,relative,content,graph,imageId:a.id,imageAlt:a.title})});
+<section class="related-section" aria-labelledby="related"><h2 id="related">あわせて読む</h2><ul class="related-reading">${related}</ul></section>${pager}<p class="back-link"><a href="${local('')}#${a.id}">記事一覧に戻る</a><a href="#top">先頭へ戻る</a></p></article>`;
+  const articleMeta=[
+    `<meta property="article:published_time" content="${esc(config.articlePublicationDate)}">`,
+    a.siteModifiedTimestamp?`<meta property="article:modified_time" content="${esc(a.siteModifiedTimestamp)}">`:'',
+    `<meta property="article:section" content="${esc(themeNames[a.primaryCategory])}">`
+  ].filter(Boolean).join('\n  ');
+  const graph=[person,website,{'@type':'WebPage','@id':absolute(relative)+'#page',url:absolute(relative),name:pageTitle,description,inLanguage:'ja',isPartOf:{'@id':website['@id']},mainEntity:{'@id':absolute(relative)+'#article'},breadcrumb:{'@id':absolute(relative)+'#breadcrumb'}},{'@type':'Article','@id':absolute(relative)+'#article',url:absolute(relative),headline:a.title,description,inLanguage:'ja',articleSection:themeNames[a.primaryCategory],keywords:a.categories.map(c=>themeNames[c]),wordCount:body.textLength,mainEntityOfPage:{'@id':absolute(relative)+'#page'},author:{'@id':person['@id']},publisher:{'@id':person['@id']},datePublished:config.articlePublicationDate,...(a.siteModifiedTimestamp?{dateModified:a.siteModifiedTimestamp}:{}),isBasedOn:source,citation:a.sources.map(s=>s.url),...(fs.existsSync(path.join(root,'assets',`og/${a.id}.png`))?{image:[assetURL(`og/${a.id}.png`)]}:{})},{'@type':'BreadcrumbList','@id':absolute(relative)+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'記事一覧',item:siteUrl},{'@type':'ListItem',position:2,name:themeNames[a.primaryCategory],item:absolute(themePath(a.primaryCategory))},{'@type':'ListItem',position:3,name:a.title,item:absolute(relative)}]}];
+  pages.push({relative,html:render({title:pageTitle,description,relative,content,graph,imageId:a.id,imageAlt:a.title,ogType:'article',articleMeta})});
 }
 const dist=path.join(root,'dist');
 fs.rmSync(dist,{recursive:true,force:true});
@@ -98,4 +142,15 @@ fs.writeFileSync(path.join(dist,'404.html'),render({title:'ページが見つか
 // Allow crawling even in noindex mode so crawlers can read the robots meta tag.
 fs.writeFileSync(path.join(dist,'robots.txt'),`User-agent: *\nAllow: /\n${config.indexable?`\nSitemap: ${absolute('sitemap.xml')}\n`:''}`);
 fs.writeFileSync(path.join(dist,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${config.indexable?pages.map(p=>`  <url><loc>${esc(absolute(p.relative))}</loc></url>`).join('\n'):''}\n</urlset>\n`);
-console.log(`Built ${articles.length} articles, ${readableArticles.length} full article pages, and ${config.indexable?pages.length:0} indexable pages.`);
+if(config.indexable){
+  const siteUpdated=readableArticles.map(a=>a.siteModifiedTimestamp||`${config.articlePublicationDate}T00:00:00+09:00`).sort((a,b)=>Date.parse(b)-Date.parse(a))[0]||`${config.articlePublicationDate}T00:00:00+09:00`;
+  const feedEntries=readableArticles.map(a=>{
+    const url=absolute(articlePath(a.id));
+    const published=`${config.articlePublicationDate}T00:00:00+09:00`;
+    const updated=a.siteModifiedTimestamp||published;
+    const categoriesXml=a.categories.map(c=>`    <category term="${esc(c)}" label="${esc(themeNames[c])}"/>`).join('\n');
+    return `  <entry>\n    <id>${esc(url)}</id>\n    <title>${esc(a.title)}</title>\n    <link href="${esc(url)}" rel="alternate" type="text/html"/>\n    <published>${esc(published)}</published>\n    <updated>${esc(updated)}</updated>\n    <summary>${esc(a.summary)}</summary>\n${categoriesXml}\n  </entry>`;
+  }).join('\n');
+  fs.writeFileSync(path.join(dist,'feed.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ja">\n  <id>${esc(siteUrl)}</id>\n  <title>${esc(title)}</title>\n  <subtitle>${esc(description)}</subtitle>\n  <link href="${esc(absolute('feed.xml'))}" rel="self" type="application/atom+xml"/>\n  <link href="${esc(siteUrl)}" rel="alternate" type="text/html"/>\n  <updated>${esc(siteUpdated)}</updated>\n  <author><name>内藤剛汰（konaito）</name><uri>https://konaito.github.io/</uri></author>\n${feedEntries}\n</feed>\n`);
+}
+console.log(`Built ${articles.length} articles, ${readableArticles.length} full article pages, ${themeKeys.length} theme pages, and ${config.indexable?pages.length:0} indexable pages.`);

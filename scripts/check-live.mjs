@@ -1,15 +1,17 @@
-// Read-only checks of the published HTML, sitemap, robots and social images.
+// Read-only checks of the published HTML, sitemap, robots, feed and social images.
 // Usage: node scripts/check-live.mjs [https://konaito.com]
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
+import {categoryNames} from '../article-model.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const config=JSON.parse(fs.readFileSync(path.join(root,'site.config.json'),'utf8'));
 const base=new URL(process.argv[2]||config.siteUrl);base.pathname=base.pathname.replace(/\/?$/,'/');
 const articles=JSON.parse(fs.readFileSync(path.join(root,'articles.json'),'utf8'));
-const files=['index.html','sitemap.xml','robots.txt',...articles.filter(a=>!(config.externalOnlyArticles||[]).includes(a.id)).map(a=>`articles/${a.id}/index.html`),...['index',...articles.map(a=>a.id)].map(id=>`og/${id}.png`)];
+const themeFiles=Object.keys(categoryNames).map(c=>`themes/${c}/index.html`);
+const files=['index.html','sitemap.xml','robots.txt',...(config.indexable?['feed.xml']:[]),...themeFiles,...articles.filter(a=>!(config.externalOnlyArticles||[]).includes(a.id)).map(a=>`articles/${a.id}/index.html`),...['index',...articles.map(a=>a.id)].map(id=>`og/${id}.png`)];
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 // Cloudflare's existing email protection encodes visible email text in transit.
 // Normalize only that reversible transform; retain raw hashes in the report.

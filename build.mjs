@@ -58,6 +58,15 @@ const renderThemeNav=(current=null)=>`<nav class="theme-links" aria-label="テ�
 }).join('')}</nav>`;
 const rows=renderArticleRows(articles);
 const template=read('template.html');
+const analyticsLoader=`<script>
+  if(location.hostname==='konaito.com'){
+    const tag=document.createElement('script');
+    tag.src='https://analytics.fybe.jp/analytics.js';
+    tag.dataset.include='/ /articles/* /themes/*';
+    tag.async=true;
+    document.head.append(tag);
+  }
+  </script>`;
 function render({title,description,relative='',content,graph=[],notFound=false,script=false,imageId='index',imageAlt='konaito — 文章と記録',ogType='website',articleMeta=''}){
   const canonical=absolute(relative);
   const imagePath=`og/${imageId}.png`;
@@ -65,7 +74,7 @@ function render({title,description,relative='',content,graph=[],notFound=false,s
   if(!imageExists&&!notFound)throw new Error(`Missing social card: ${imagePath}`);
   const socialImage=imageExists?`<meta property="og:image" content="${assetURL(imagePath)}">\n  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">\n  <meta property="og:image:alt" content="${esc(imageAlt)}">\n  <meta name="twitter:image" content="${assetURL(imagePath)}">\n  <meta name="twitter:image:alt" content="${esc(imageAlt)}">`:'';
   const feedLink=config.indexable?`<link rel="alternate" type="application/atom+xml" title="konaito — 文章と記録" href="${esc(absolute('feed.xml'))}">`:'';
-  const values={SOCIAL_IMAGE:socialImage,TWITTER_CARD:imageExists?'summary_large_image':'summary',PAGE_TITLE:esc(title),DESCRIPTION:esc(description),ROBOTS:notFound||!config.indexable?'noindex,follow':'index,follow,max-image-preview:large',CANONICAL_URL:esc(canonical),CANONICAL_TAG:notFound?'':`<link rel="canonical" href="${esc(canonical)}">`,FEED_LINK:feedLink,OG_TYPE:esc(ogType),ARTICLE_META:articleMeta,STYLE_URL:esc(assetPath('style.css')),HOME_PATH:esc(local('')),MAIN_CONTENT:content,PAGE_SCRIPT:script?`<script src="${assetPath('script.js')}" defer></script>`:'',STRUCTURED_DATA:graph.length?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c')}</script>`:''};
+  const values={SOCIAL_IMAGE:socialImage,TWITTER_CARD:imageExists?'summary_large_image':'summary',PAGE_TITLE:esc(title),DESCRIPTION:esc(description),ROBOTS:notFound||!config.indexable?'noindex,follow':'index,follow,max-image-preview:large',CANONICAL_URL:esc(canonical),CANONICAL_TAG:notFound?'':`<link rel="canonical" href="${esc(canonical)}">`,FEED_LINK:feedLink,OG_TYPE:esc(ogType),ARTICLE_META:articleMeta,STYLE_URL:esc(assetPath('style.css')),HOME_PATH:esc(local('')),MAIN_CONTENT:content,ANALYTICS:notFound?'':analyticsLoader,PAGE_SCRIPT:script?`<script src="${assetPath('script.js')}" defer></script>`:'',STRUCTURED_DATA:graph.length?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c')}</script>`:''};
   // One pass prevents article text from being interpreted as template syntax.
   return template.replace(/{{([A-Z_]+)}}/g,(_,key)=>{if(!(key in values))throw new Error(`Unknown template token ${key}`);return values[key];});
 }

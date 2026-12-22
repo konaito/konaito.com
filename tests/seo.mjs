@@ -94,7 +94,8 @@ export function validateSEO(){
         assert.ok(article.citation.length>0);assert.equal(article.author['@id'],new URL('#author',base).href);
       }
     }
-    assert.ok(!/<(?:iframe|form)\b/i.test(html),`${file}: no third-party embeds or trackers`);
+    assert.ok(!/<(?:iframe|form)\b/i.test(html),`${file}: no iframes or forms`);
+    assert.equal(html.split('https://analytics.fybe.jp/analytics.js').length-1,is404?0:1,`${file}: analytics loader appears once on public pages and never on the 404 page`);
     assert.ok(!/\son[a-z]+\s*=/i.test(html),`${file}: no inline event handlers`);
     assert.ok(!/(?:href|src)="\s*(?:javascript|vbscript):/i.test(html),`${file}: safe URLs`);
   }
@@ -127,5 +128,5 @@ export function validateSEO(){
     const feed=read('dist/feed.xml');
     for(const article of readable)assert.ok(feed.includes(`<id>${new URL(`articles/${article.id}/`,base).href}</id>`),`feed.xml includes ${article.id}`);
   }
-  console.log(JSON.stringify({staticArticlePages:readable.length,themePages:themeKeys.length,canonicalPages:canonicalSet.size,localLinksVerified:localLinks,minArticleInlinks:Math.min(...[...articleInlinks.values()].map(s=>s.size)),structuredDataBlocks,sitemapURLs:locations.length,atomFeedGenerated:config.indexable,completeBodiesPreserved:true,noTrackingEmbeds:true},null,2));
+  console.log(JSON.stringify({staticArticlePages:readable.length,themePages:themeKeys.length,canonicalPages:canonicalSet.size,localLinksVerified:localLinks,minArticleInlinks:Math.min(...[...articleInlinks.values()].map(s=>s.size)),structuredDataBlocks,sitemapURLs:locations.length,atomFeedGenerated:config.indexable,completeBodiesPreserved:true,noIframesOrForms:true,analyticsLoaderOncePerPublicPage:true},null,2));
 }

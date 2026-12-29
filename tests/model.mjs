@@ -4,8 +4,13 @@ import {prepareArticles} from '../article-model.mjs';
 const input=JSON.parse(fs.readFileSync(new URL('../articles.json',import.meta.url),'utf8'));
 const good=prepareArticles(input);
 const mutate=fn=>{const data=structuredClone(input);fn(data);return data;};
-assert.equal(good.length,31);
-assert.equal(good.flatMap(a=>a.sources).length,45);
+const coverage=JSON.parse(fs.readFileSync(new URL('../source-coverage.json',import.meta.url),'utf8'));
+assert.equal(good.length,coverage.expectedWorks);
+assert.equal(good.flatMap(a=>a.sources).length,coverage.expectedSources);
+// The first import (2026-10-04) keeps the shared on-site date from site.config.json.
+assert.equal(good.filter(a=>a.sitePublicationDate===undefined).length,31);
+assert.throws(()=>prepareArticles(mutate(a=>a[0].sitePublicationDate='2026-13-01')),/Invalid on-site publication date/);
+assert.throws(()=>prepareArticles(mutate(a=>a[0].bodySourceUrl='https://note.com/konaito/n/missing')),/Body source is missing/);
 assert.equal(good.find(a=>a.id==='last-effort').earliestPublishedAt,'2026-03-11');
 assert.ok(good.some(a=>a.id==='genius-hermit-original')&&good.some(a=>a.id==='genius-hermit'),'Different same-platform editions remain separate');
 assert.throws(()=>prepareArticles(mutate(a=>a[0].id='../unsafe')),/article id/);
@@ -14,4 +19,5 @@ assert.throws(()=>prepareArticles(mutate(a=>a[0].earliestPublishedAt='2000-01-01
 assert.throws(()=>prepareArticles(mutate(a=>a[0].sources[0].publishedAt='2020-01-01')),/normalized to JST/);
 assert.throws(()=>prepareArticles(mutate(a=>a[0].siteModifiedTimestamp='not-a-date')),/Invalid absolute publication timestamp/);
 assert.throws(()=>prepareArticles(mutate(a=>a[0].siteModifiedTimestamp='2026-10-15')),/Invalid absolute publication timestamp/);
+assert.doesNotThrow(()=>prepareArticles(mutate(a=>a[0].sources.push({...a[0].sources[0],platform:'note',url:'https://note.com/konaito_/n/nsecondaccount'}))),'A second note account is accepted');
 console.log('Article model regression checks passed.');

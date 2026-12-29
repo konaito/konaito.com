@@ -8,8 +8,8 @@ const articles=prepareArticles(input);
 const html=fs.readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
 const entries=[...html.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/g)].map(match=>match[0]);
 const dots=[...html.matchAll(/<button\b[^>]*data-publication-point[^>]*>/g)].map(match=>match[0]);
-assert.equal(entries.length,31);
-assert.equal(dots.length,31);
+assert.equal(entries.length,articles.length);
+assert.equal(dots.length,articles.length);
 for(const article of articles){
   const entry=entries.find(entry=>entry.includes(`id="${article.id}"`));
   const dot=dots.find(dot=>dot.includes(`data-article-id="${article.id}"`));
@@ -37,8 +37,8 @@ for(const [category,label] of Object.entries(categoryNames)){
   assert.equal(rows.filter(row=>!row.hidden).length,articles.filter(article=>article.categories.includes(category)).length);
 }
 state.value='all';state.selectedOptions[0].textContent='すべて';state.change();
-assert.equal(rows.filter(row=>!row.hidden).length,31);
-assert.ok(status.textContent.includes('31本'));
+assert.equal(rows.filter(row=>!row.hidden).length,articles.length);
+assert.ok(status.textContent.includes(`${articles.length}本`));
 // Pastel fills stay light; their thin colored boundaries provide 3:1 contrast on white.
 for(const genre of Object.values(publicationGenres)){
   const luminance=hex=>{
@@ -49,4 +49,4 @@ for(const genre of Object.values(publicationGenres)){
   assert.ok(1.05/(luminance(genre.outline)+.05)>=3,'Colored point boundaries retain contrast');
   assert.ok(html.includes(`--publication-outline:${genre.outline}`));
 }
-console.log('Categories: all 31 list labels and primary dot colors agree; every category filter and reset, validation errors, and color contrast passed.');
+console.log(`Categories: all ${articles.length} list labels and primary dot colors agree; every category filter and reset, validation errors, and color contrast passed.`);

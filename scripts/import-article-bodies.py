@@ -2,6 +2,8 @@
 """Import verified body HTML. Uses only Python's standard library; never fetches content.
 
 Usage: python3 scripts/import-article-bodies.py export.json [article-content.json]
+       python3 scripts/import-article-bodies.py --add export.json
+--add imports only works that have no body yet and leaves existing content files untouched.
 The reviewed result is committed; normal builds only require Node.js.
 """
 import datetime
@@ -63,6 +65,14 @@ class BodyParser(HTMLParser):
             return
         if tag in {'iframe', 'video', 'audio'}:
             src = attrs.get('src', '')
+            if src.startswith('https://qiita.com/embed-contents/mermaid'):
+                diagram = json.loads(attrs['data-content'])['data']
+                self.parts.append(f'<p class="media-fallback"><a href="{html.escape(self.source, quote=True)}">図を掲載元で見る（Qiita）</a></p><pre><code class="language-mermaid">{html.escape(diagram, quote=False)}</code></pre>')
+                self.text_parts.append(diagram)
+                self.notes.append('Mermaid diagram kept as its published source text.')
+                if tag not in VOID:
+                    self.drop_depth = 1
+                return
             candidate = attrs.get('data-embed-source') or self.embed_map.get(src) or src
             if not attrs.get('data-embed-source') and attrs.get('data-content'):
                 candidate = unquote(attrs['data-content'])
@@ -86,6 +96,15 @@ class BodyParser(HTMLParser):
                 self.parts.append(f'<p class="media-fallback"><a href="{html.escape(link, quote=True)}">{html.escape(label)}</a></p>')
                 self.notes.append('Third-party player replaced with a direct source link.')
             return
+        if tag == 'figure' and attrs.get('embedded-service') == 'note':
+            key = re.search(r'/n/(n[a-z0-9]+)$', attrs.get('data-src', ''))
+            link = self.safe_url(attrs.get('data-src'))
+            if key and link:
+                link, label = NOTE_EMBEDS.get(key.group(1), (link, '引用されたnoteの記事を読む'))
+                self.parts.append(f'<p class="media-fallback"><a href="{html.escape(link, quote=True)}">{html.escape(label)}</a></p>')
+                self.notes.append('Note link card replaced with a direct source link.')
+                self.drop_depth = 1
+                return
         if tag not in ALLOWED:
             return
         output_tag = 'h2' if tag == 'h1' else tag
@@ -169,7 +188,11 @@ class BodyParser(HTMLParser):
 
 
 def main():
-    export = json.loads(Path(sys.argv[1]).read_text())
+    args = sys.argv[1:]
+    add = '--add' in args
+    if add:
+        args.remove('--add')
+    export = json.loads(Path(args[0]).read_text())
     raw = export if isinstance(export, list) else export['articles']
     for item in raw:
         supplied_url=item['sourceUrl']
@@ -179,8 +202,13 @@ def main():
         item['id']=SOURCE_TO_ARTICLE[canonical_url]['id']
         item['retrievedFromUrl']=supplied_url
         item['sourceUrl']=canonical_url
-    if len(raw) != len(BY_ID) or {a['id'] for a in raw} != set(BY_ID):
-        raise ValueError('Export must contain exactly the 31 audited works, once each.')
+    ids = [a['id'] for a in raw]
+    if add:
+        existing = {a['id'] for part in (ROOT / 'content').glob('*.json') for a in json.loads(part.read_text())}
+        if len(set(ids)) != len(ids) or existing & set(ids):
+            raise ValueError('--add accepts each new work once; works that already have a body are not replaced.')
+    elif len(ids) != len(BY_ID) or set(ids) != set(BY_ID):
+        raise ValueError('Export must contain exactly the audited works, once each.')
     external_only = set(json.loads((ROOT / 'site.config.json').read_text()).get('externalOnlyArticles', []))
     result = []
     for item in raw:
@@ -208,13 +236,13 @@ def main():
             'notes': list(dict.fromkeys(parser.notes)),
             'sourceEdited': any(s.get('edited') is True and s.get('platform')==original['sources'][0]['platform'] for s in item.get('metadata',{}).get('sources',[])),
         })
-    if len(sys.argv)>2:
-        Path(sys.argv[2]).write_text(json.dumps(result, ensure_ascii=False, indent=2)+'\n')
+    if len(args)>1:
+        Path(args[1]).write_text(json.dumps(result, ensure_ascii=False, indent=2)+'\n')
     else:
         directory=ROOT / 'content'
         directory.mkdir(exist_ok=True)
         # Replace only generated content parts after every source passed validation.
-        for old in directory.glob('*.json'):
+        for old in ([] if add else directory.glob('*.json')):
             old.unlink()
         for article in result:
             (directory / (article['id']+'.json')).write_text(json.dumps([article], ensure_ascii=False, indent=2)+'\n')

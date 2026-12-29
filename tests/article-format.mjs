@@ -6,7 +6,11 @@ import {formatArticleBody,alignReviewedDiagram,cellWidth} from '../article-forma
 const bodies=readArticleContent(new URL('../',import.meta.url));
 const plain=s=>s.replace(/<[^>]*>/g,'').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&');
 const meaning=s=>plain(s).replace('**受動人間に大きな不満はない。**','受動人間に大きな不満はない。').replace(/\\\((n|n\^2|e\^t)\\\)/g,(_,x)=>x.replace('^','')).replace(/[\s┌┐└┘─│]/g,'');
-for(const b of bodies){assert.equal(meaning(formatArticleBody(b)),meaning(b.html),`${b.id}: prose, numbers and diagram labels preserved`);}
+const source=b=>b.id==='lean-p-np'?b.html.replaceAll('$','').replaceAll('\\cdot','·'):b.html;
+for(const b of bodies){assert.equal(meaning(formatArticleBody(b)),meaning(source(b)),`${b.id}: prose, numbers and diagram labels preserved`);}
+const lean=formatArticleBody(bodies.find(b=>b.id==='lean-p-np'));
+assert.ok(!lean.replace(/<pre[\s\S]*?<\/pre>/g,'').includes('$'),'Every formula outside code is formatted');
+assert.equal((lean.match(/<pre/g)||[]).length,35);
 const capital=bodies.find(b=>b.id==='capitalism-socialism');
 const formatted=formatArticleBody(capital);
 assert.equal((formatted.match(/class="text-diagram"/g)||[]).length,7);
@@ -27,4 +31,4 @@ for(const font of JSON.parse(fs.readFileSync(new URL('../assets/fonts/manifest.j
  const bytes=fs.readFileSync(new URL('../assets/fonts/'+font.file,import.meta.url));
  assert.equal(bytes.subarray(0,4).toString(),'wOFF');assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),font.sha256);
 }
-console.log('Article formatting: 31 full-text fidelity checks, 8 X line-break cases, 4 text diagrams, 3 inline formulas, and font assets passed.');
+console.log(`Article formatting: ${bodies.length} full-text fidelity checks, 8 X line-break cases, 4 text diagrams, 3 inline formulas, and font assets passed.`);

@@ -37,7 +37,7 @@ python3 -m http.server 8080 --directory dist
 
 ## 記事データ
 
-31作品・45掲載元（note20、X15、Qiita10）を収録しています。
+49作品・64掲載元（note31、X15、Qiita18）を収録しています。noteの掲載元は [note.com/konaito](https://note.com/konaito) と [note.com/konaito_](https://note.com/konaito_) の2つのアカウントです。
 同内容の別媒体掲載は一つの作品にまとめ、掲載元をnote → X → Qiitaの順で並べます。
 同じ媒体で別版として掲載された作品は区別します。
 
@@ -45,19 +45,19 @@ python3 -m http.server 8080 --directory dist
 更新日時を初回公開日には使いません。出典を追加するときは `source-coverage.json` のURL・日時・件数も更新してください。
 検証では重複URL・ID、不正日付、日時と日本時間の日付の不一致、確認済み出典との差分、生成HTMLを確認します。
 
-各作品の `categories` は該当するカテゴリの配列、`primaryCategory` はその中で最もふさわしい1つです。一覧では複数カテゴリを文字で表示し、絞り込みはそのどれに一致しても表示します。グラフの点の色は `primaryCategory` だけを使います。カテゴリ名は `article-model.mjs`、色は `publication-chart.mjs` に定義し、全31作品の一覧・フィルター・点の対応を検証します。
+各作品の `categories` は該当するカテゴリの配列、`primaryCategory` はその中で最もふさわしい1つです。一覧では複数カテゴリを文字で表示し、絞り込みはそのどれに一致しても表示します。グラフの点の色は `primaryCategory` だけを使います。カテゴリ名は `article-model.mjs`、色は `publication-chart.mjs` に定義し、全作品の一覧・フィルター・点の対応を検証します。
 
-記事の見出しは、このサイトの本文ページ `/articles/<id>/` へつながります。本文の収録対象は31作品です。各本文は、掲載元の優先順位（note → X → Qiita）に沿って選んだ公開版を収録します。別媒体の掲載先も残しています。一覧の紹介文は短い編集要約で、本文の代わりには使いません。
+記事の見出しは、このサイトの本文ページ `/articles/<id>/` へつながります。本文の収録対象は全作品です。各本文は、掲載元の優先順位（note → X → Qiita）に沿って選んだ公開版を収録します。別媒体の掲載先も残しています。一覧の紹介文は短い編集要約で、本文の代わりには使いません。
 
 トップのグラフは全作品を古い順に1点ずつ表示し、横軸の間隔は実際の経過時間に比例します。同日の作品も公開日時で並べ、日時まで同一ならID順で固定します。点の色と凡例は既存の4ジャンル（AIと仕事、人間と暮らし、社会と未来、技術を試す）を表します。点にマウスを重ねるかタップすると作品名・初出日・何本目か・ジャンルを確認できます。キーボードではTabで入り、矢印キー・Home・Endで点を移動し、Escapeで閉じます。外側をタップしても閉じられます。
 
 本文はHTMLとして事前生成されるので、JavaScriptを無効にしても読めます。目次、段落、見出し、リスト、引用、コード、表、画像を表示します。埋め込みプレーヤーはリンクに置き換え、第三者の実行スクリプトは読み込みません。
 
-文字による図は改行・空白を保持し、半角と日本語が1:2になる小さな同梱フォントで表示します。画面より広い図やコードは、その枠の中だけ横にスクロールできます。`content/` の取得原文は変更せず、目視確認済みの2図のみ罫線と余白を整えています。原文が変わるとハッシュ照合が外れ、古い図への置換はされません。`tests/article-format.mjs` は全31本で文言・数値・ラベルの保持を検証します。
+文字による図は改行・空白を保持し、半角と日本語が1:2になる小さな同梱フォントで表示します。画面より広い図やコードは、その枠の中だけ横にスクロールできます。`content/` の取得原文は変更せず、目視確認済みの2図のみ罫線と余白を整えています。原文が変わるとハッシュ照合が外れ、古い図への置換はされません。`tests/article-format.mjs` は全本文で文言・数値・ラベルの保持を検証します。
 
 文字図フォントはNoto Sans Mono / Noto Sans Mono CJK JPの使用文字サブセットです。OFLと著作権表示は `assets/fonts/` に同梱し、外部フォントサービスには接続しません。再生成用の任意スクリプトは `tools/build-diagram-fonts.py`（Python fontToolsとOSの公式Notoフォントが必要）。通常ビルドでは実行不要です。CSSの `size-adjust` でLatin 600-unitを500-unitへ揃え、日本語1000-unitと組み合わせています。
 
-初出の日付と、このサイトへの本文掲載日は区別します。`site.config.json` の `articlePublicationDate` は実際の収録日です。構造化データの `datePublished` にはこのサイトでの掲載日を使い、元記事は `isBasedOn` と掲載元リンクで示します。元媒体のcanonical設定は変更していません。
+初出の日付と、このサイトへの本文掲載日は区別します。`articles.json` の `sitePublicationDate` がその作品の収録日です。指定の無い作品は `site.config.json` の `articlePublicationDate` を使います。あとから足す作品には `sitePublicationDate` を書き、`articlePublicationDate` は変えません。構造化データの `datePublished` にはこのサイトでの掲載日を使い、元記事は `isBasedOn` と掲載元リンクで示します。元媒体のcanonical設定は変更していません。
 削除・非公開・下書きの記事や、公開元で確認できない本文履歴は収録対象外です。
 追跡Cookieとアクセス数表示は使用していません。
 
@@ -90,7 +90,7 @@ DNS検証と証明書発行が完了したらHTTPSを有効化し、ページ・
 
 - 各記事に固有のtitle、description、HTTPS canonical、Open Graph / Xカード情報を生成します
 - JSON-LDはWebSite・Person・CollectionPage・Article・BreadcrumbListをページの実体に合わせて出力します
-- `sitemap.xml` にはトップと31本文の正規URLのみを収録し、`robots.txt` から案内します
+- `sitemap.xml` にはトップ、テーマ、全本文の正規URLのみを収録し、`robots.txt` から案内します
 - 日付を新しく見せるための `lastmod` は出力しません
 - `404.html` はnoindex。GitHub Pagesが見つからないURLに404のHTTPステータスで配信します
 - `indexable: false` では全ページをnoindexにし、サイトマップは空にします。robots.txtはクロールを許可し、検索エンジンがnoindexを読めるようにします
@@ -98,6 +98,17 @@ DNS検証と証明書発行が完了したらHTTPSを有効化し、ページ・
 OG/Xカードは1200×630の画像内にタイトルを描画します。画像専用の改行指定（\n / <br>）とBudouXによる分節を使い、メタタグ内に改行は入れません。公開ページの見出しには同じ分節データを静的な `<wbr>` として使います。ブラウザへ日本語解析ライブラリや外部フォントを送る必要はありません。
 
 Search Consoleに送信するURLは https://konaito.com/sitemap.xml です。サイトマップ送信や構造化データは、登録や順位を保証しません。
+
+## 作品の追加手順
+
+1. 公開元で、ログインなしで全文を読める公開記事であることを確認します。限定公開、有料、メンバー限定の本文は収録しません
+2. `articles.json` に作品を足します。`sitePublicationDate` にはサイトへ掲載する日を書きます。収録済みの作品と同じ内容なら、その作品の `sources` に掲載元を足します
+3. `source-coverage.json` のURL・日時・件数を更新します
+4. 下の「本文の更新手順」の形式で本文を書き出し、`python3 scripts/import-article-bodies.py --add export.json` で取り込みます。`--add` は新しい作品の本文だけを書き、既存の本文は変えません。既存の作品IDが含まれると中断します
+5. `social-card-titles.json` に改行を指定し、[カードを再生成](tools/social-cards/README.md)します
+6. ビルド、検証、`tests/` と `tools/social-cards` のテストを実行します
+
+本文は掲載元の先頭（note → X → Qiitaの順）の版を使います。先頭でない掲載元の版を本文にしている作品は、`bodySourceUrl` にそのURLを書きます。収録済みの作品にあとから上位の掲載元を足すときは、本文を差し替えないためにこの指定を使います。
 
 ## 本文の更新手順
 
@@ -109,6 +120,6 @@ Search Consoleに送信するURLは https://konaito.com/sitemap.xml です。サ
 
 抽出の不足や取得できない本文を、要約・生成文で埋めないでください。設定で収録対象となった全作品の検証済み本文が揃わなければビルドは失敗します。
 
-`externalOnlyArticles` に指定した作品は、一覧に元の掲載先だけを残します。本文を公開データに含めると検証が失敗します。現在は全31作品を著者の方針に沿って全文無料で収録しています。収録対象を変える前に著者の公開方針を確認してください。
+`externalOnlyArticles` に指定した作品は、一覧に元の掲載先だけを残します。本文を公開データに含めると検証が失敗します。現在は全49作品を著者の方針に沿って全文無料で収録しています。収録対象を変える前に著者の公開方針を確認してください。
 
 設計の参照資料: [Google SEOスターターガイド](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)、[サイトマップ](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)、[canonical](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls)、[Article構造化データ](https://developers.google.com/search/docs/appearance/structured-data/article)

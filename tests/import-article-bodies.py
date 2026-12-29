@@ -1,6 +1,7 @@
 import importlib.util
 from pathlib import Path
 import unittest
+import subprocess,sys,tempfile
 spec=importlib.util.spec_from_file_location('importer',Path(__file__).resolve().parents[1]/'scripts/import-article-bodies.py')
 module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 
@@ -23,5 +24,17 @@ class ImportTests(unittest.TestCase):
  def test_internal_article_links(self):
   p,result=self.parse('<a href="https://note.com/konaito/n/n873e3164f4d7">愛</a>')
   self.assertIn('href="/articles/love/"',result)
+
+ def test_note_link_card(self):
+  p,result=self.parse('<figure data-src="https://note.com/konaito/n/n873e3164f4d7" embedded-service="note"></figure><p>続き</p>')
+  self.assertIn('href="/articles/love/"',result);self.assertTrue(result.endswith('<p>続き</p>'))
+ def test_qiita_mermaid(self):
+  p,result=self.parse('<iframe src="https://qiita.com/embed-contents/mermaid#x" data-content=\'{"data":"a-&gt;b"}\'></iframe><p>続き</p>')
+  self.assertIn('<code class="language-mermaid">a-&gt;b</code>',result);self.assertTrue(result.endswith('<p>続き</p>'))
+ def test_add_refuses_existing_body(self):
+  with tempfile.NamedTemporaryFile('w',suffix='.json') as f:
+   f.write('[{"sourceUrl":"https://note.com/konaito/n/n873e3164f4d7","html":"<p>x</p>"}]');f.flush()
+   run=subprocess.run([sys.executable,module.__file__,'--add',f.name],capture_output=True,text=True)
+  self.assertNotEqual(run.returncode,0);self.assertIn('are not replaced',run.stderr)
 
 if __name__=='__main__': unittest.main()

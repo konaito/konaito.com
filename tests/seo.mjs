@@ -36,7 +36,9 @@ export function validateSEO(){
     const ogType=html.match(/<meta property="og:type" content="([^"]+)">/)?.[1];
     assert.equal(ogType,isArticle?'article':'website',`${file}: og:type`);
     if(isArticle){
-      assert.ok(html.includes(`<meta property="article:published_time" content="${config.articlePublicationDate}">`),`${file}: article:published_time`);
+      const onSite=articles.find(a=>a.id===file.split('/')[1]).sitePublicationDate||config.articlePublicationDate;
+      assert.ok(html.includes(`<meta property="article:published_time" content="${onSite}">`),`${file}: article:published_time`);
+      assert.ok(html.includes(`このサイトへの本文掲載：<time datetime="${onSite}">`),`${file}: visible on-site date`);
       assert.match(html,/<meta property="article:section" content="[^"]+">/,`${file}: article:section`);
     }
     const canonical=html.match(/<link rel="canonical" href="([^"]+)">/)?.[1];
@@ -84,8 +86,8 @@ export function validateSEO(){
         const breadcrumb=data['@graph'].find(x=>x['@type']==='BreadcrumbList');assert.ok(breadcrumb);
         const id=file.split('/')[1],body=bodies.find(b=>b.id===id);
         assert.equal(article.isBasedOn,body.sourceUrl);
-        assert.equal(article.datePublished,config.articlePublicationDate,'On-site publication is distinct from the original source date');
         const metadata=articles.find(a=>a.id===id);
+        assert.equal(article.datePublished,metadata.sitePublicationDate||config.articlePublicationDate,'On-site publication is distinct from the original source date');
         assert.equal(article.dateModified,metadata.siteModifiedTimestamp,'Only an actual site revision adds dateModified');
         if(metadata.siteModifiedTimestamp) assert.ok(html.includes(`更新 <time datetime="${metadata.siteModifiedTimestamp}">`),'Revised pages visibly distinguish the revision from first publication');
         assert.equal(article.wordCount,body.textLength,'Article wordCount matches verified body length');

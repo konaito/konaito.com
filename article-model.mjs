@@ -20,6 +20,7 @@ export function prepareArticles(input) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(article.id || '') || ids.has(article.id)) throw new Error(`Duplicate or missing article id: ${article.id}`);
     ids.add(article.id);
     if (article.siteModifiedTimestamp !== undefined) jstDate(article.siteModifiedTimestamp);
+    if (article.sitePublicationDate !== undefined && !validDate(article.sitePublicationDate)) throw new Error(`Invalid on-site publication date: ${article.id}`);
     if (!article.title || !article.summary) throw new Error(`Incomplete content entry: ${article.id}`);
     if (!Array.isArray(article.categories) || !article.categories.length || new Set(article.categories).size !== article.categories.length || article.categories.some(category => !Object.hasOwn(categoryNames, category))) throw new Error(`Invalid categories: ${article.id}`);
     if (!article.categories.includes(article.primaryCategory)) throw new Error(`Primary category must be in categories: ${article.id}`);
@@ -37,6 +38,7 @@ export function prepareArticles(input) {
       return {...source};
     }).sort((a,b) => platformOrder.indexOf(a.platform)-platformOrder.indexOf(b.platform));
     if (article.primarySourceUrl && !sources.some(source=>source.url===article.primarySourceUrl)) throw new Error(`Primary source is missing from provenance: ${article.id}`);
+    if (article.bodySourceUrl && !sources.some(source=>source.url===article.bodySourceUrl)) throw new Error(`Body source is missing from provenance: ${article.id}`);
     const dates = sources.filter(source => source.publishedAtVerified === true).map(source => source.publishedAt).sort();
     if (!dates.length) throw new Error(`No verified publication date: ${article.id}`);
     const verifiedSources=sources.filter(source=>source.publishedAtVerified===true);

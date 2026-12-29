@@ -485,6 +485,276 @@
       "bytes": 47115,
       "sha256": "0e3c4c108ff9dae8531dca346d59ebb150b153b455f91715df58e2954d96e924",
       "imageAlt": "とりあえず動くアプリを作る方法 — konaito.com"
+    },
+    "grokbot-task-app": {
+      "title": "Grokbotに送るプロンプト一つで、AI駆動なタスクアプリを作る",
+      "lines": [
+        "Grokbotに送るプロンプト一つで、",
+        "AI駆動なタスクアプリを作る"
+      ],
+      "fontSize": 64,
+      "lineHeight": 84.48,
+      "layoutSource": "manual",
+      "emergencyBreaks": 0,
+      "maxLineWidth": 1021.6900024414062,
+      "bytes": 54842,
+      "sha256": "d56fa3828dd6c1f3f83ffe2441bae1323a2f0cf38ade5fa398d225349ae9fb49",
+      "imageAlt": "Grokbotに送るプロンプト一つで、AI駆動なタスクアプリを作る — konaito.com"
+    },
+    "digital-nature-engineer": {
+      "title": "デジタルネイチャー時代のエンジニアの憂鬱",
+      "lines": [
+        "デジタルネイチャー時代の",
+        "エンジニアの憂鬱"
+      ],
+      "fontSize": 78,
+      "lineHeight": 102.96000000000001,
+      "layoutSource": "manual",
+      "emergencyBreaks": 0,
+      "maxLineWidth": 933.6599731445312,
+      "bytes": 52487,
+      "sha256": "cb717a31b47215b4ae51de58d45441c28b6be5dbf52c9777e8feb64a05cab400",
+      "imageAlt": "デジタルネイチャー時代のエンジニアの憂鬱 — konaito.com"
+    },
+    "lean-p-np": {
+      "title": "LEAN実践！P＝NPを検証してみた",
+      "lines": [
+        "LEAN実践！",
+        "P＝NPを検証してみた"
+      ],
+      "fontSize": 78,
+      "lineHeight": 102.96000000000001,
+      "layoutSource": "manual",
+      "emergencyBreaks": 0,
+      "maxLineWidth": 784.1300048828125,
+      "bytes": 38811,
+      "sha256": "2d62d330f786fb40c842af7b57b0ec45fe08dfdb8d8a1fe1c0f6548f419d3d37",
+      "imageAlt": "LEAN実践！P＝NPを検証してみた — konaito.com"
+    },
+    "flutter-expo-tokens": {
+      "title": "AIにアプリを書かせるなら、FlutterやExpoはまだ要るのか。3段階のアプリでトークンを測った",
+      "lines": [
+        "AIにアプリを書かせるなら、",
+        "FlutterやExpoはまだ要るのか。",
+        "3段階のアプリでトークンを測った"
+      ],
+      "fontSize": 66,
+      "lineHeight": 87.12,
+      "layoutSource": "manual",
+      "emergencyBreaks": 0,
+      "maxLineWidth": 1028.93994140625,
+      "bytes": 80842,
+      "sha256": "97291df726868f5b7c9235efb6f9c2f42dff2338e387d9bf1f8b9fd4c6442a97",
+      "imageAlt": "AIにアプリを書かせるなら、FlutterやExpoはまだ要るのか。3段階のアプリでトークンを測った — konaito.com"
+    },
+    "one-product-one-agent": {
+      "title": "Claude Codeを「自分の分身」として使うのをやめた。1プロダクト1エージェントという設計",
+      "lines": [
+        "Claude Codeを「自分の分身」として",
+        "使うのをやめた。",
+        "1プロダクト1エージェントという設計"
+      ],
+      "fontSize": 60,
+      "lineHeight": 79.2,
+      "layoutSource": "manual",
+      "emergencyBreaks": 0,
+      "maxLineWidth": 1029.5999755859375,
+      "bytes": 63488,
+      "sha256": "cc59fd369cdec95e9cd448f3f12d7a79ccea51c1563553eb64ca76a398d5a170",
+      "imageAlt": "Claude Codeを「自分の分身」として使うのをやめた。1プロダクト1エージェントという設計 — konaito.com"
+    },
+    "unknown-math": {
+      "title": "君は数学なんて知らない",
+      "lines": [
+        "君は数学なんて知らない"
+      ],
+      "fontSize": 78,
+      "lineHeight": 102.96000000000001,
+      "layoutSource": "manual",
+      "emergencyBreaks": 0,
+      "maxLineWidth": 854.0999755859375,
+      "bytes": 35132,
+      "sha256": "d214c211df9cc401e55cf83be36468c5eb645f39ba0997489b389689c6c0a542",
+      "imageAlt": "君は数学なんて知らない — konaito.com"
+    },
+    "prompt-shop-graduate": {
+      "title": "プロンプト屋を卒業した",
+      "lines": [
+        "プロンプト屋を卒業した"
+      ],
+      "fontSize": 78,
+      "lineHeight": 102.96000000000001,
+      "layoutSource": "manual",
+      "emergencyBreaks": 0,
+      "maxLineWidth": 855.6599731445312,
+      "bytes": 32077,
+      "sha256": "010e0c13d0ac065256efec849a5eb43fc629ece3909bd394714aac6ec85a1530",
+      "imageAlt": "プロンプト屋を卒業した — konaito.com"
+    },
+    "math-as-values": {
+      "title": "AI時代、ツールとしての数学は終わった。数学は価値観だ。",
+      "lines": [
+        "AI時代、ツールとしての数学は",
+        "終わった。数学は価値観だ。"
+      ],
+      "fontSize": 74,
+      "lineHeight": 97.68,
+      "layoutSource": "manual",
+      "emergencyBreaks": 0,
+      "maxLineWidth": 1031.6300048828125,
+      "bytes": 62594,
+      "sha256": "2397dec90e5df501e7a71ea11f433207361696ab85b7b68531c2932d2f14f1f7",
+      "imageAlt": "AI時代、ツールとしての数学は終わった。数学は価値観だ。 — konaito.com"
+    },
+    "rational-world": {
+      "title": "世界が合理的に動き始める",
+      "lines": [
+        "世界が合理的に動き始める"
+      ],
+      "fontSize": 78,
+      "lineHeight": 102.96000000000001,
+      "layoutSource": "manual",
+      "emergencyBreaks": 0,
+      "maxLineWidth": 936,
+      "bytes": 38928,
+      "sha256": "b7c970e33e916d796ea352814ef24452a048367018a5ca31438c50eca02d84a4",
+      "imageAlt": "世界が合理的に動き始める — konaito.com"
+    },
+    "can-ai-still-do": {
+      "title": "AIにできることはまだあるかい。僕にできることはまだあるかい。",
+      "lines": [
+        "AIにできることはまだあるかい。",
+        "僕にできることはまだあるかい。"
+      ],
+      "fontSize": 68,
+      "lineHeight": 89.76,
+      "layoutSource": "manual",
+      "emergencyBreaks": 0,
+      "maxLineWidth": 1018.6400146484375,
+      "bytes": 63093,
+      "sha256": "550cbfd6cf678b192474bb62b292e828e2a240093545a348bc431cac6636fc48",
+      "imageAlt": "AIにできることはまだあるかい。僕にできることはまだあるかい。 — konaito.com"
+    },
+    "self-responsibility-society": {
+      "title": "AI時代は、究極の自己責任社会。",
+      "lines": [
+        "AI時代は、",
+        "究極の自己責任社会。"
+      ],
+      "fontSize": 78,
+      "lineHeight": 102.96000000000001,
+      "layoutSource": "manual",
+      "emergencyBreaks": 0,
+      "maxLineWidth": 780,
+      "bytes": 38632,
+      "sha256": "f5d2c8fe885c08b42df57841968323cdb13bec8d17d89bef20ec4cc7c2586a9e",
+      "imageAlt": "AI時代は、究極の自己責任社会。 — konaito.com"
+    },
+    "beyond-expertise": {
+      "title": "人間が詳しくなければAIを使いこなせない時代は終わった",
+      "lines": [
+        "人間が詳しくなければ",
+        "AIを使いこなせない時代は終わった"
+      ],
+      "fontSize": 64,
+      "lineHeight": 84.48,
+      "layoutSource": "manual",
+      "emergencyBreaks": 0,
+      "maxLineWidth": 1022.1400146484375,
+      "bytes": 54985,
+      "sha256": "b54c649a0aac0633dd5e6b89f18c234cb1c956c6f18f62af06189f98f15c23ff",
+      "imageAlt": "人間が詳しくなければAIを使いこなせない時代は終わった — konaito.com"
+    },
+    "remaining-friction": {
+      "title": "シンギュラリティと残った摩擦",
+      "lines": [
+        "シンギュラリティと残った摩擦"
+      ],
+      "fontSize": 74,
+      "lineHeight": 97.68,
+      "layoutSource": "manual",
+      "emergencyBreaks": 0,
+      "maxLineWidth": 1031.56005859375,
+      "bytes": 39770,
+      "sha256": "02a71f76ebfb5c8495998e514d95da04f96577403fb463b62b86ab52624a4008",
+      "imageAlt": "シンギュラリティと残った摩擦 — konaito.com"
+    },
+    "burning-tokens": {
+      "title": "トークンの燃やし方。AI時代、失われる友達との共有体験",
+      "lines": [
+        "トークンの燃やし方。",
+        "AI時代、失われる友達との共有体験"
+      ],
+      "fontSize": 64,
+      "lineHeight": 84.48,
+      "layoutSource": "manual",
+      "emergencyBreaks": 0,
+      "maxLineWidth": 1018.2999877929688,
+      "bytes": 56613,
+      "sha256": "d45db6af014e157617c09058b6d500dffea76a0ac2e5915cf790d2a91620d4cf",
+      "imageAlt": "トークンの燃やし方。AI時代、失われる友達との共有体験 — konaito.com"
+    },
+    "line-read-receipts": {
+      "title": "LINEの「既読」はどれくらい重い処理なのか？ メッセージ送信より多いかもしれない処理を考える",
+      "lines": [
+        "LINEの「既読」は",
+        "どれくらい重い処理なのか？",
+        "メッセージ送信より多いかもしれない",
+        "処理を考える"
+      ],
+      "fontSize": 60,
+      "lineHeight": 79.2,
+      "layoutSource": "manual",
+      "emergencyBreaks": 0,
+      "maxLineWidth": 1017.5999755859375,
+      "bytes": 76578,
+      "sha256": "6b87019e817006cc82b02ee6669eb45b7f18db312d8c32b1fdf17a0268e888b8",
+      "imageAlt": "LINEの「既読」はどれくらい重い処理なのか？ メッセージ送信より多いかもしれない処理を考える — konaito.com"
+    },
+    "hacking-business-model": {
+      "title": "ハッキングは免れない。個人情報を集めるビジネスモデルは、これからどうなるのか。",
+      "lines": [
+        "ハッキングは免れない。",
+        "個人情報を集めるビジネスモデルは、",
+        "これからどうなるのか。"
+      ],
+      "fontSize": 60,
+      "lineHeight": 79.2,
+      "layoutSource": "manual",
+      "emergencyBreaks": 0,
+      "maxLineWidth": 1020,
+      "bytes": 72571,
+      "sha256": "1ef4c54d8c14aba57b78366bb059a747a43ca70ca7a49af8ad72b002d75e0c34",
+      "imageAlt": "ハッキングは免れない。個人情報を集めるビジネスモデルは、これからどうなるのか。 — konaito.com"
+    },
+    "woman-who-killed-a-woman": {
+      "title": "女は女を殺した",
+      "lines": [
+        "女は女を殺した"
+      ],
+      "fontSize": 78,
+      "lineHeight": 102.96000000000001,
+      "layoutSource": "manual",
+      "emergencyBreaks": 0,
+      "maxLineWidth": 546,
+      "bytes": 29036,
+      "sha256": "ce8f1f2d91c2742f0d550098868627615dc828f5f8e3127d9078e4ba0997b2cc",
+      "imageAlt": "女は女を殺した — konaito.com"
+    },
+    "unseen-malice": {
+      "title": "鬼畜-自分の悪意が見えなくなる日-",
+      "lines": [
+        "鬼畜",
+        "-自分の悪意が見えなくなる日-"
+      ],
+      "fontSize": 75,
+      "lineHeight": 99,
+      "layoutSource": "manual",
+      "emergencyBreaks": 0,
+      "maxLineWidth": 1030.5,
+      "bytes": 40754,
+      "sha256": "cae68665a97be1407394d0e0b576d1602861271fd38303c66e8bbd7c246cefad",
+      "imageAlt": "鬼畜-自分の悪意が見えなくなる日- — konaito.com"
     }
   },
   "index": {

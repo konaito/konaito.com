@@ -100,8 +100,8 @@ def arm():
         o+=f'<g transform="translate({x} {y}) rotate({a})">'+p('M-8 0q7-7 16 0-9 6-16 0z')+line('M-8 0h13',WHITE,.8)+'</g>'
     return o
 
-def meal(spare=True):
-    o=p('M2-23h22v5H2zm3 5h4L6 0H2zm13 0h3l4 18h-4z',DARK) if spare else ''
+def meal():
+    o=p('M2-23h22v5H2zm3 5h4L6 0H2zm13 0h3l4 18h-4z',DARK)
     o+=p('M30-34h50v5H30zm7 5h4L39 0h-4zm32 0h4l2 29h-4z')
     o+=p('M87-27h30v5H87zm3 5h4L92 0h-4zm20 0h4l2 22h-4z')
     o+=p('M113-27q8-22 0-38h-6q-14 4-16 18l-2 14q6 10 24 6z')
@@ -200,16 +200,11 @@ def wide_layout():
 
 def narrow_layout():
     random.seed(7)
-    o=hill(56,100,82,PALE)+hill(176,100,62,LIGHT)+hill(258,102,92,PALE)
-    o+=cloud(150,22,.8)+cloud(318,42,.8)
-    o+=mist((84,60,22),(92,66,16),(318,56,26))
-    o+=network([(222,20),(246,38),(272,14),(300,24),(322,8)])
-    o+=at(305,plane(),.85,34)
-    o+=at(0,hermitage(),.98)+at(110,pine(False),.68)
-    o+=line('M186 84q14-2 23-13',INK,2.6)+pad(211,69,7,4.5,DARK,False)
-    o+=at(201,arm(),.76)+at(236,meal(False),1.04)
-    o+=moss(0,36,10,INK)+moss(96,44,10,DARK)+moss(168,58,9,INK)
-    return document(360,o)
+    o=hill(62,112,84,PALE)+hill(190,120,66,LIGHT)+hill(246,94,88,PALE)
+    o+=cloud(138,34)
+    o+=at(2,hermitage())+at(214,pine(False),.98)
+    o+=moss(0,44,10,INK)+moss(120,54,9,DARK)+moss(282,58,10,INK)
+    return document(340,o)
 
 assets=pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else pathlib.Path(__file__).resolve().parent.parent/'assets'
 (assets/'bonkei.svg').write_text(wide_layout())

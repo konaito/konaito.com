@@ -15,7 +15,7 @@ const base=new URL(process.argv[2]||config.siteUrl);base.pathname=base.pathname.
 const articles=JSON.parse(fs.readFileSync(path.join(root,'articles.json'),'utf8'));
 const themeFiles=Object.keys(categoryNames).map(c=>`themes/${c}/index.html`);
 const media=fs.existsSync(path.join(root,'assets/media'))?fs.readdirSync(path.join(root,'assets/media')).map(name=>`media/${name}`):[];
-const allFiles=['index.html','sitemap.xml','robots.txt',...(config.indexable?['feed.xml']:[]),...themeFiles,...articles.filter(a=>!(config.externalOnlyArticles||[]).includes(a.id)).map(a=>`articles/${a.id}/index.html`),...['index',...articles.map(a=>a.id)].map(id=>`og/${id}.png`),...media,'tokyo.svg','bonkei.svg','bonkei-narrow.svg',...[...readHeaderImages().values()].flatMap(image=>[`headers/${image.small.file}`,`headers/${image.large.file}`])];
+const allFiles=['index.html','sitemap.xml','robots.txt',...(config.indexable?['feed.xml']:[]),...themeFiles,...articles.filter(a=>!(config.externalOnlyArticles||[]).includes(a.id)).map(a=>`articles/${a.id}/index.html`),...['index',...articles.map(a=>a.id)].map(id=>`og/${id}.png`),...media,'bonkei.svg','bonkei-narrow.svg',...[...readHeaderImages().values()].flatMap(image=>[`headers/${image.small.file}`,`headers/${image.large.file}`])];
 const only=process.argv.slice(3);
 assert.ok(only.every(file=>allFiles.includes(file)),`Unknown file: ${only}`);
 const files=only.length?only:allFiles;

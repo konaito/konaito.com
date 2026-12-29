@@ -71,24 +71,24 @@ python3 -m http.server 8080 --directory dist
 
 それより前の月は同じページの下に並び、月の一覧から移れます。投稿の無い月は出しません。題名の検索とテーマの絞り込みは、全作品が対象です。JavaScriptが無くても全作品へのリンクをたどれます。
 
-見た目は news.konaito.com（[konaito/x-tl-digest](https://github.com/konaito/x-tl-digest)、MIT）に合わせています。月見出しの挿絵は下の「月見出しの挿絵」に書きます。同じリポジトリから取った `assets/tokyo.svg` は、どのページからも参照していません。
+見た目は news.konaito.com（[konaito/x-tl-digest](https://github.com/konaito/x-tl-digest)、MIT）に合わせています。月見出しの挿絵は下の「月見出しの挿絵」に書きます。
 
 ## 月見出しの挿絵
 
-このサイトの記事の題材から描いた盆景です。下の太い罫を地面にします。600px以上は `assets/bonkei.svg`、599px以下は庵、松、腕、椀の人を大きく描いた `assets/bonkei-narrow.svg` を使います。759px以下では見出しの文字の下に置きます。2枚とも `python3 tools/build-month-art.py` で作り直せます。飾りなので代替テキストは空です。
+このサイトの記事の題材から描いた盆景です。下の太い罫を地面にします。600px以上は `assets/bonkei.svg`、599px以下は庵と盆栽の松の2題材に絞った `assets/bonkei-narrow.svg` を、件数の行の右に低く置きます。600〜759pxでは見出しの文字の下に置きます。どの月でも同じ絵です。2枚とも `python3 tools/build-month-art.py` で作り直せます。飾りなので代替テキストは空です。
 
 | 描いたもの | 題材にした記事（`articles.json` のid） | 狭い幅の版 |
 | --- | --- | --- |
 | 岩の上の庵と石段、岩から生える松 | `genius-hermit` | あり |
 | 坂で荷を押し上げる人 | `friction` | なし |
 | 盆栽の大きな松 | `digital-nature-engineer` | あり |
-| 松を剪定するはさみを持った腕と、切った葉 | `digital-nature-engineer`、`one-product-one-agent` | あり |
-| 椀と箸で食事をする人、湯気 | `exchange` | あり |
+| 松を剪定するはさみを持った腕と、切った葉 | `digital-nature-engineer`、`one-product-one-agent` | なし |
+| 椀と箸で食事をする人、湯気 | `exchange` | なし |
 | 向かいの空いた腰掛け | `exchange` | なし |
-| 朱色の紙飛行機と点線の軌跡 | `push-ai` | あり |
+| 朱色の紙飛行機と点線の軌跡 | `push-ai` | なし |
 | 図形を描いた黒板 | `lean-p-np`、`math-as-values` | なし |
 | 焚き火にくべるコイン（トークン） | `burning-tokens` | なし |
-| 点と線のつながり | `complex-society`、`knowledge-space` | あり |
+| 点と線のつながり | `complex-society`、`knowledge-space` | なし |
 
 山、遠くの松、雲、かすみ、地面の草むらは背景で、特定の記事はありません。
 

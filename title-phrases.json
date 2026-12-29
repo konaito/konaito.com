@@ -506,5 +506,40 @@
       "見えなくなる",
       "日-"
     ]
+  },
+  "past-becomes-resume": {
+    "title": "Deep Research時代、調べられるわけがなかった過去が履歴書になる",
+    "phrases": [
+      "Deep Research時代、",
+      "調べられる",
+      "わけが",
+      "なかった",
+      "過去が",
+      "履歴書に",
+      "なる"
+    ]
+  },
+  "one-agent-per-person": {
+    "title": "AIエージェントを一人一つ持つ時代になった",
+    "phrases": [
+      "AIエージェントを",
+      "一人",
+      "一つ",
+      "持つ",
+      "時代に",
+      "なった"
+    ]
+  },
+  "push-ai": {
+    "title": "pull型AI、cron型AIの感動はもう終わった。次はpush型AIだ",
+    "phrases": [
+      "pull型AI、",
+      "cron型AIの",
+      "感動は",
+      "もう",
+      "終わった。",
+      "次は",
+      "push型AIだ"
+    ]
   }
 }

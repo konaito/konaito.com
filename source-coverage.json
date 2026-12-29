@@ -1,6 +1,6 @@
 {
-  "expectedWorks": 49,
-  "expectedSources": 64,
+  "expectedWorks": 52,
+  "expectedSources": 67,
   "urls": [
     "https://x.com/konaito_copilot/status/2106462292913373479",
     "https://x.com/konaito_copilot/status/2106444001096417432",
@@ -65,7 +65,10 @@
     "https://qiita.com/konaito/items/11f12c7c686a50c54819",
     "https://note.com/konaito_/n/nbfb93dc778bd",
     "https://note.com/konaito_/n/n8b833a165414",
-    "https://note.com/konaito/n/n17eda85fa4b8"
+    "https://note.com/konaito/n/n17eda85fa4b8",
+    "https://note.com/konaito/n/n1da93902e05e",
+    "https://qiita.com/konaito/items/efec9a75eaabbfa9cf09",
+    "https://qiita.com/konaito/items/f196a74397ad13f77276"
   ],
   "publishedTimestamps": {
     "https://x.com/konaito_copilot/status/2106462292913373479": "2026-10-04T04:12:01+09:00",
@@ -131,6 +134,9 @@
     "https://qiita.com/konaito/items/11f12c7c686a50c54819": "2026-10-22T21:01:27+09:00",
     "https://note.com/konaito_/n/nbfb93dc778bd": "2026-04-17T18:22:20+09:00",
     "https://note.com/konaito_/n/n8b833a165414": "2026-04-17T18:38:04+09:00",
-    "https://note.com/konaito/n/n17eda85fa4b8": "2026-10-18T18:31:57+09:00"
+    "https://note.com/konaito/n/n17eda85fa4b8": "2026-10-18T18:31:57+09:00",
+    "https://note.com/konaito/n/n1da93902e05e": "2026-10-20T04:24:13+09:00",
+    "https://qiita.com/konaito/items/efec9a75eaabbfa9cf09": "2026-11-04T13:41:19+09:00",
+    "https://qiita.com/konaito/items/f196a74397ad13f77276": "2026-11-13T19:07:53+09:00"
   }
 }

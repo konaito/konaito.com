@@ -1297,5 +1297,77 @@
       "life"
     ],
     "sitePublicationDate": "2026-12-29"
+  },
+  {
+    "id": "past-becomes-resume",
+    "title": "Deep Research時代、調べられるわけがなかった過去が履歴書になる",
+    "summary": "学生データの流出とDeep Researchが重なると、個人の過去はどう調べられるのか。自分の過去に自分で文脈をつける意味を考える。",
+    "primarySourceUrl": "https://note.com/konaito/n/n1da93902e05e",
+    "sources": [
+      {
+        "platform": "note",
+        "label": "note",
+        "url": "https://note.com/konaito/n/n1da93902e05e",
+        "publishedAt": "2026-10-20",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-10-20T04:24:13+09:00",
+        "modifiedTimestamp": null
+      }
+    ],
+    "earliestPublishedAt": "2026-10-20",
+    "primaryCategory": "society",
+    "categories": [
+      "society",
+      "life"
+    ],
+    "sitePublicationDate": "2026-12-30"
+  },
+  {
+    "id": "one-agent-per-person",
+    "title": "AIエージェントを一人一つ持つ時代になった",
+    "summary": "Museの日本提供を手がかりに、誰もがAIエージェントを持つと、サービスの届け方と売る側・買う側の関係がどう変わるかを考える。",
+    "primarySourceUrl": "https://qiita.com/konaito/items/efec9a75eaabbfa9cf09",
+    "sources": [
+      {
+        "platform": "Qiita",
+        "label": "Qiita",
+        "url": "https://qiita.com/konaito/items/efec9a75eaabbfa9cf09",
+        "publishedAt": "2026-11-04",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-11-04T13:41:19+09:00",
+        "modifiedTimestamp": "2026-11-04T13:41:19+09:00"
+      }
+    ],
+    "earliestPublishedAt": "2026-11-04",
+    "primaryCategory": "society",
+    "categories": [
+      "society",
+      "work"
+    ],
+    "sitePublicationDate": "2026-12-30"
+  },
+  {
+    "id": "push-ai",
+    "title": "pull型AI、cron型AIの感動はもう終わった。次はpush型AIだ",
+    "summary": "頼むことすら思いつかないことを先回りして教えるpush型AI。その価値と、いつ話しかけるかを判断する推論コストを考える。",
+    "primarySourceUrl": "https://qiita.com/konaito/items/f196a74397ad13f77276",
+    "sources": [
+      {
+        "platform": "Qiita",
+        "label": "Qiita",
+        "url": "https://qiita.com/konaito/items/f196a74397ad13f77276",
+        "publishedAt": "2026-11-13",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-11-13T19:07:53+09:00",
+        "modifiedTimestamp": "2026-11-13T19:53:30+09:00"
+      }
+    ],
+    "earliestPublishedAt": "2026-11-13",
+    "primaryCategory": "work",
+    "categories": [
+      "work",
+      "experiment"
+    ],
+    "sitePublicationDate": "2026-12-30"
   }
 ]

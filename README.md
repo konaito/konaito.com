@@ -37,7 +37,7 @@ python3 -m http.server 8080 --directory dist
 
 ## 記事データ
 
-49作品・64掲載元（note31、X15、Qiita18）を収録しています。noteの掲載元は [note.com/konaito](https://note.com/konaito) と [note.com/konaito_](https://note.com/konaito_) の2つのアカウントです。
+52作品・67掲載元（note32、X15、Qiita20）を収録しています。noteの掲載元は [note.com/konaito](https://note.com/konaito) と [note.com/konaito_](https://note.com/konaito_) の2つのアカウントです。
 同内容の別媒体掲載は一つの作品にまとめ、掲載元をnote → X → Qiitaの順で並べます。
 同じ媒体で別版として掲載された作品は区別します。
 
@@ -120,6 +120,6 @@ Search Consoleに送信するURLは https://konaito.com/sitemap.xml です。サ
 
 抽出の不足や取得できない本文を、要約・生成文で埋めないでください。設定で収録対象となった全作品の検証済み本文が揃わなければビルドは失敗します。
 
-`externalOnlyArticles` に指定した作品は、一覧に元の掲載先だけを残します。本文を公開データに含めると検証が失敗します。現在は全49作品を著者の方針に沿って全文無料で収録しています。収録対象を変える前に著者の公開方針を確認してください。
+`externalOnlyArticles` に指定した作品は、一覧に元の掲載先だけを残します。本文を公開データに含めると検証が失敗します。現在は全52作品を著者の方針に沿って全文無料で収録しています。収録対象を変える前に著者の公開方針を確認してください。
 
 設計の参照資料: [Google SEOスターターガイド](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)、[サイトマップ](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)、[canonical](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls)、[Article構造化データ](https://developers.google.com/search/docs/appearance/structured-data/article)

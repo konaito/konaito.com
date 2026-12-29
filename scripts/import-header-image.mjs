@@ -54,10 +54,10 @@ const directory=path.join(root,'assets/headers');
 fs.mkdirSync(directory,{recursive:true});
 const manifest=fs.existsSync(path.join(root,'header-images.json'))?readJSON('header-images.json'):{};
 const entry={platform:source.platform,source:origin,alt:options.alt??manifest[id]?.alt??''};
-for(const [size,limit] of [['small',320],['large',1120]]){
+for(const [size,limit] of [['small',720],['large',1120]]){
   const file=`${id}-${size}.jpg`;
   const converted=path.join(work,file);
-  execFileSync('sips',['--matchTo','/System/Library/ColorSync/Profiles/sRGB Profile.icc','-s','format','jpeg','-s','formatOptions',size==='large'?'60':'72','--resampleWidth',String(Math.min(limit,dimensions(input).width)),input,'--out',converted],{stdio:'ignore'});
+  execFileSync('sips',['--matchTo','/System/Library/ColorSync/Profiles/sRGB Profile.icc','-s','format','jpeg','-s','formatOptions',size==='large'?'60':'55','--resampleWidth',String(Math.min(limit,dimensions(input).width)),input,'--out',converted],{stdio:'ignore'});
   fs.writeFileSync(path.join(directory,file),stripJpegMetadata(fs.readFileSync(converted)));
   entry[size]={file,...dimensions(path.join(directory,file))};
 }

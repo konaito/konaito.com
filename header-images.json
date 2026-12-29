@@ -5,8 +5,8 @@
     "alt": "",
     "small": {
       "file": "beyond-expertise-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "beyond-expertise-large.jpg",
@@ -20,8 +20,8 @@
     "alt": "",
     "small": {
       "file": "burning-tokens-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "burning-tokens-large.jpg",
@@ -35,8 +35,8 @@
     "alt": "画像の文字：祝ChatGPT 4周年。AIに何ができるかを考えていた時代から、自分に何ができるかを考える時代に。",
     "small": {
       "file": "can-ai-still-do-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "can-ai-still-do-large.jpg",
@@ -50,8 +50,8 @@
     "alt": "画像の文字：資本主義と社会主義、AIはそのベンチマークになるか",
     "small": {
       "file": "capitalism-socialism-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "capitalism-socialism-large.jpg",
@@ -65,8 +65,8 @@
     "alt": "画像の文字：物理の博士も数学の博士も、AIにとって代わられる",
     "small": {
       "file": "complex-society-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "complex-society-large.jpg",
@@ -80,8 +80,8 @@
     "alt": "サーバーラックが並ぶ通路に立つ人の後ろ姿",
     "small": {
       "file": "desired-jobs-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "desired-jobs-large.jpg",
@@ -95,8 +95,8 @@
     "alt": "",
     "small": {
       "file": "exchange-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "exchange-large.jpg",
@@ -110,8 +110,8 @@
     "alt": "",
     "small": {
       "file": "fde-chat-api-small.jpg",
-      "width": 320,
-      "height": 128
+      "width": 720,
+      "height": 288
     },
     "large": {
       "file": "fde-chat-api-large.jpg",
@@ -125,8 +125,8 @@
     "alt": "",
     "small": {
       "file": "friction-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "friction-large.jpg",
@@ -140,8 +140,8 @@
     "alt": "",
     "small": {
       "file": "friends-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "friends-large.jpg",
@@ -155,8 +155,8 @@
     "alt": "画像の文字：仙人と天才と預言者",
     "small": {
       "file": "genius-hermit-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "genius-hermit-large.jpg",
@@ -170,8 +170,8 @@
     "alt": "草原を走る人と、座禅を組む人の絵",
     "small": {
       "file": "genius-hermit-original-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "genius-hermit-original-large.jpg",
@@ -185,8 +185,8 @@
     "alt": "",
     "small": {
       "file": "love-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "love-large.jpg",
@@ -200,8 +200,8 @@
     "alt": "",
     "small": {
       "file": "love-or-money-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "love-or-money-large.jpg",
@@ -215,8 +215,8 @@
     "alt": "",
     "small": {
       "file": "math-as-values-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "math-as-values-large.jpg",
@@ -230,8 +230,8 @@
     "alt": "",
     "small": {
       "file": "new-multitasking-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "new-multitasking-large.jpg",
@@ -245,8 +245,8 @@
     "alt": "",
     "small": {
       "file": "past-becomes-resume-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "past-becomes-resume-large.jpg",
@@ -260,8 +260,8 @@
     "alt": "画像の文字：世界が、合理的に動き始める。「人々は合理的には動かない」という但し書きが消える",
     "small": {
       "file": "rational-world-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "rational-world-large.jpg",
@@ -275,8 +275,8 @@
     "alt": "",
     "small": {
       "file": "remaining-friction-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "remaining-friction-large.jpg",
@@ -290,8 +290,8 @@
     "alt": "",
     "small": {
       "file": "seeing-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "seeing-large.jpg",
@@ -305,8 +305,8 @@
     "alt": "画像の文字：ようこそ！究極の自己責任社会へ vol.1",
     "small": {
       "file": "self-responsibility-society-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "self-responsibility-society-large.jpg",
@@ -320,8 +320,8 @@
     "alt": "頭を抱えて泣く人物の絵",
     "small": {
       "file": "twenties-forties-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "twenties-forties-large.jpg",
@@ -335,8 +335,8 @@
     "alt": "",
     "small": {
       "file": "unknown-math-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "unknown-math-large.jpg",
@@ -350,8 +350,8 @@
     "alt": "",
     "small": {
       "file": "unseen-malice-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "unseen-malice-large.jpg",
@@ -365,8 +365,8 @@
     "alt": "",
     "small": {
       "file": "woman-who-killed-a-woman-small.jpg",
-      "width": 320,
-      "height": 167
+      "width": 720,
+      "height": 377
     },
     "large": {
       "file": "woman-who-killed-a-woman-large.jpg",

@@ -65,6 +65,6 @@ function renderMermaid(html){
   return html.replace(mermaidPattern,whole=>{
     const diagram=mermaidDiagrams[mermaidSources(whole)[0].hash];
     if(!diagram)return whole;
-    return `<figure class="diagram-figure"><div class="diagram-scroll" tabindex="0" role="group" aria-label="シーケンス図（横にスクロールできます）"><img src="../../media/${diagram.file}" width="${diagram.width}" height="${diagram.height}" alt="${diagram.alt}" loading="lazy" decoding="async"></div><details class="diagram-source"><summary>図の元の文（Mermaid）</summary>${whole}</details></figure>`;
+    return `<figure class="diagram-figure"><div class="diagram-frame"><picture><source media="(max-width: 759px), (min-width: 960px) and (max-width: 1119px)" srcset="../../media/${diagram.narrow.file}" width="${diagram.narrow.width}" height="${diagram.narrow.height}"><img src="../../media/${diagram.wide.file}" width="${diagram.wide.width}" height="${diagram.wide.height}" alt="${diagram.alt}" loading="lazy" decoding="async"></picture></div><details class="diagram-source"><summary>図の元の文（Mermaid）</summary>${whole}</details></figure>`;
   });
 }

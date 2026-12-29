@@ -24,7 +24,7 @@ python3 -m http.server 8080 --directory dist
 - トップページ: `template-index.html`
 - 月の決め方: `month-model.mjs`
 - 見出し画像: `assets/headers/`、`header-images.json`、`header-image-excludes.json`
-- Mermaidの図: `article-diagrams.mjs` と `assets/media/`、再生成は `node tools/mermaid/render.mjs`
+- Mermaidの図: `article-diagrams.mjs` と `assets/media/`（759px以下と960〜1119pxは縦長の版）、改行位置と余白は `tools/mermaid/layouts.mjs`、再生成は `node tools/mermaid/render.mjs`
 - 公開後の確認: `node scripts/check-live.mjs https://konaito.com`
 - 公開の折れ線グラフ: `publication-chart.mjs`（最初の検証済み公開日時を横軸、作品の通し番号を縦軸に使用）
 - スタイル・検索・絞り込み: `assets/style.css` / `assets/script.js`

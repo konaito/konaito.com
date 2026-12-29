@@ -18,8 +18,8 @@ const points=Array.from({length:3},(_,index)=>({
   focus(){document.activeElement=this;}
 }));
 const select={...listeners()};const status={};
-const document={...listeners(),activeElement:null,getElementById:id=>id==='theme-select'?select:status,querySelectorAll:()=>[],querySelector:()=>chart};
-const window={...listeners()};
+const document={...listeners(),activeElement:null,getElementById:id=>({'theme-select':select,'filter-status':status})[id]??null,querySelectorAll:()=>[],querySelector:selector=>selector==='.publication-chart'?chart:null};
+const window={...listeners(),sessionStorage:{getItem:()=>null}};
 vm.runInNewContext(fs.readFileSync(new URL('../assets/script.js',import.meta.url),'utf8'),{document,window});
 const pointer=(index,extra={})=>({clientX:330+index,clientY:167-index*6,pointerType:'mouse',target:points[index],detail:1,...extra});
 // The centres are closer than the hit boxes: nearest-centre selection still reaches each one.

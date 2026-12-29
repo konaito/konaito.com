@@ -1,0 +1,377 @@
+{
+  "beyond-expertise": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/348170770/rectangle_large_type_2_ff2d3d73236567694922119e3a112aed.jpeg?fit=bounds&quality=85&width=1280",
+    "alt": "",
+    "small": {
+      "file": "beyond-expertise-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "beyond-expertise-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "burning-tokens": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/344334806/rectangle_large_type_2_18bc5a744663a0d5992913b3f2a9b2c4.png?fit=bounds&quality=85&width=1280",
+    "alt": "",
+    "small": {
+      "file": "burning-tokens-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "burning-tokens-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "can-ai-still-do": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/355506140/rectangle_large_type_2_2de7afed5006b45aaeb658602e3f9c90.png?fit=bounds&quality=85&width=1280",
+    "alt": "画像の文字：祝ChatGPT 4周年。AIに何ができるかを考えていた時代から、自分に何ができるかを考える時代に。",
+    "small": {
+      "file": "can-ai-still-do-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "can-ai-still-do-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "capitalism-socialism": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/325765788/rectangle_large_type_2_904cd97b829038199845d27cdc1af380.png?fit=bounds&quality=85&width=1280",
+    "alt": "画像の文字：資本主義と社会主義、AIはそのベンチマークになるか",
+    "small": {
+      "file": "capitalism-socialism-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "capitalism-socialism-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "complex-society": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/266462736/rectangle_large_type_2_9f750b94f77cc3e09b9ab2330df8faec.png?fit=bounds&quality=85&width=1280",
+    "alt": "画像の文字：物理の博士も数学の博士も、AIにとって代わられる",
+    "small": {
+      "file": "complex-society-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "complex-society-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "desired-jobs": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/186351532/rectangle_large_type_2_fec84e119e52ac957e11921e454728fc.png?fit=bounds&quality=85&width=1280",
+    "alt": "サーバーラックが並ぶ通路に立つ人の後ろ姿",
+    "small": {
+      "file": "desired-jobs-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "desired-jobs-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "exchange": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/261717155/rectangle_large_type_2_c495fc3d724c4ec5dec910ef4df022ff.png?fit=bounds&quality=85&width=1280",
+    "alt": "",
+    "small": {
+      "file": "exchange-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "exchange-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "fde-chat-api": {
+    "platform": "X",
+    "source": "https://pbs.twimg.com/media/HOn639PbgAAyHNh.jpg",
+    "alt": "",
+    "small": {
+      "file": "fde-chat-api-small.jpg",
+      "width": 320,
+      "height": 128
+    },
+    "large": {
+      "file": "fde-chat-api-large.jpg",
+      "width": 1120,
+      "height": 448
+    }
+  },
+  "friction": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/273833796/rectangle_large_type_2_30cad3ecc8996eabbc69628103a8d7b2.png?fit=bounds&quality=85&width=1280",
+    "alt": "",
+    "small": {
+      "file": "friction-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "friction-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "friends": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/258487767/rectangle_large_type_2_213ae628e6050523da610d99db5019a8.png?fit=bounds&quality=85&width=1280",
+    "alt": "",
+    "small": {
+      "file": "friends-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "friends-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "genius-hermit": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/262309722/rectangle_large_type_2_1facec95d3e5f47da5eba447bdb2f360.png?fit=bounds&quality=85&width=1280",
+    "alt": "画像の文字：仙人と天才と預言者",
+    "small": {
+      "file": "genius-hermit-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "genius-hermit-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "genius-hermit-original": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/258486896/rectangle_large_type_2_e9f5b92970b1f407debece08bd9cd7b3.jpeg?fit=bounds&quality=85&width=1280",
+    "alt": "草原を走る人と、座禅を組む人の絵",
+    "small": {
+      "file": "genius-hermit-original-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "genius-hermit-original-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "love": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/312398146/rectangle_large_type_2_0d58c3dae1070a15e5bc707b2779b8fb.png?fit=bounds&quality=85&width=1280",
+    "alt": "",
+    "small": {
+      "file": "love-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "love-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "love-or-money": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/320490322/rectangle_large_type_2_f431aab6d0daf50d5fa49af4d118d3fe.png?fit=bounds&quality=85&width=1280",
+    "alt": "",
+    "small": {
+      "file": "love-or-money-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "love-or-money-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "math-as-values": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/326300296/rectangle_large_type_2_4242e17336db22597c9aa866b731a6c9.png?fit=bounds&quality=85&width=1280",
+    "alt": "",
+    "small": {
+      "file": "math-as-values-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "math-as-values-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "new-multitasking": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/273703293/rectangle_large_type_2_6cbbef962a53f79debdff0e4b3cd97e4.png?fit=bounds&quality=85&width=1280",
+    "alt": "",
+    "small": {
+      "file": "new-multitasking-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "new-multitasking-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "past-becomes-resume": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/326298846/rectangle_large_type_2_af0bf6c2301b61e7802a2514edc13884.png?fit=bounds&quality=85&width=1280",
+    "alt": "",
+    "small": {
+      "file": "past-becomes-resume-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "past-becomes-resume-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "rational-world": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/326299881/rectangle_large_type_2_55a106bfbdf523c760af8c522df568ae.png?fit=bounds&quality=85&width=1280",
+    "alt": "画像の文字：世界が、合理的に動き始める。「人々は合理的には動かない」という但し書きが消える",
+    "small": {
+      "file": "rational-world-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "rational-world-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "remaining-friction": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/345497731/rectangle_large_type_2_c8b1d9a88d7e27ff8941b9f0b8d54407.png?fit=bounds&quality=85&width=1280",
+    "alt": "",
+    "small": {
+      "file": "remaining-friction-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "remaining-friction-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "seeing": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/269675194/rectangle_large_type_2_8ef03bd87811b6fdb90e03d9118d2218.png?fit=bounds&quality=85&width=1280",
+    "alt": "",
+    "small": {
+      "file": "seeing-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "seeing-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "self-responsibility-society": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/348610803/rectangle_large_type_2_9dd73f70554034594ee69289a7de415e.jpeg?fit=bounds&quality=85&width=1280",
+    "alt": "画像の文字：ようこそ！究極の自己責任社会へ vol.1",
+    "small": {
+      "file": "self-responsibility-society-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "self-responsibility-society-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "twenties-forties": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/174430358/rectangle_large_type_2_1bdc3f001c8b7a43e5523249d0626601.png?fit=bounds&quality=85&width=1280",
+    "alt": "頭を抱えて泣く人物の絵",
+    "small": {
+      "file": "twenties-forties-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "twenties-forties-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "unknown-math": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/334844316/rectangle_large_type_2_5bd7f63ae62b24d5bd7cab4666c8f0af.png?fit=bounds&quality=85&width=1280",
+    "alt": "",
+    "small": {
+      "file": "unknown-math-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "unknown-math-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "unseen-malice": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/268126484/rectangle_large_type_2_83cc0b1e816e753b8562c21c12cc5ac9.png?fit=bounds&quality=85&width=1280",
+    "alt": "",
+    "small": {
+      "file": "unseen-malice-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "unseen-malice-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  },
+  "woman-who-killed-a-woman": {
+    "platform": "note",
+    "source": "https://assets.st-note.com/production/uploads/images/268127495/rectangle_large_type_2_3ea044f7f7c06efaafa7a07130cb0416.png?fit=bounds&quality=85&width=1280",
+    "alt": "",
+    "small": {
+      "file": "woman-who-killed-a-woman-small.jpg",
+      "width": 320,
+      "height": 167
+    },
+    "large": {
+      "file": "woman-who-killed-a-woman-large.jpg",
+      "width": 1120,
+      "height": 586
+    }
+  }
+}

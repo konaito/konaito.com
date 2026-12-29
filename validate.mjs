@@ -51,3 +51,7 @@ await import('./tests/article-format.mjs');
 await import('./tests/publication-chart.mjs');
 await import('./tests/categories.mjs');
 await import('./tests/publication-interactions.mjs');
+await import('./tests/months.mjs');
+await import('./tests/live-compare.mjs');
+await import('./tests/header-images.mjs');
+await import('./tests/diagrams.mjs');

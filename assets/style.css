@@ -283,12 +283,12 @@ article.reading-page{max-width:none}
 @media(max-width:599px){
 .latest-list{grid-template-columns:minmax(0,1fr)}
 .month-section .article-entry,.day .article-entry{display:block}
-.month-section .article-entry:not(.entry-lead) .entry-thumb,.day .entry-thumb,.latest-list .article-entry:not(.entry-lead) .entry-thumb{margin-bottom:12px}
+.month-section .entry-thumb,.day .entry-thumb,.latest-list .article-entry:not(.entry-lead) .entry-thumb{margin-bottom:12px}
 .latest-list .article-entry:not(.entry-lead) .entry-title,.month-section .article-entry:not(.entry-lead) .entry-title,.day .entry-title{font-size:17px}
 .month-section .entry-lead:has(.entry-tile),.latest-list .entry-lead:has(.entry-tile){display:block}
 }
 /* A filtered list is one list: every match takes the same frame, including the month leads. */
-#articles:has(.article-entry[hidden]) .article-entry.article-entry{padding:20px 0;border-top:1px solid var(--line)}
+#articles:has(.article-entry[hidden]) .article-entry.article-entry{gap:0;padding:20px 0;border-top:1px solid var(--line)}
 #articles:has(.article-entry[hidden]) .article-entry.article-entry .entry-thumb{margin:0 0 12px}
 #articles:has(.article-entry[hidden]) .article-entry.entry-lead .entry-tile{display:flex}
 #articles:has(.article-entry[hidden]) .article-entry.article-entry .entry-title{font-size:18px;line-height:1.55;letter-spacing:-.01em;margin-top:4px}

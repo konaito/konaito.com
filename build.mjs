@@ -74,7 +74,7 @@ const renderEntry=(a,{heading='h3',number=null,lead=false,eager=false}={})=>{
 };
 const themeCount=category=>articles.filter(a=>a.categories.includes(category)).length;
 const renderThemeNav=(current=null)=>`<nav class="theme-links" aria-label="テーマ別アーカイブ">${themeKeys.map(category=>`<a href="${esc(local(themePath(category)))}"${current===category?' aria-current="page"':''}>${esc(themeNames[category])}（${themeCount(category)}）</a>`).join('')}</nav>`;
-const editionHeader=(heading,meta)=>`<header class="edition-header"><div class="dateline">${heading}<p class="edition-meta">${meta}</p></div><img class="skyline" src="${assetPath('tokyo.svg')}" width="680" height="140" alt=""></header>`;
+const editionHeader=(heading,meta)=>`<header class="edition-header"><div class="dateline">${heading}<p class="edition-meta">${meta}</p></div><img class="skyline" src="${assetPath('bonkei.svg')}" width="680" height="140" alt=""></header>`;
 const sectionTag=month=>`data-month-section="${month.key}"`;
 const months=groupByMonth(articles);
 const [latest,...older]=months;
@@ -178,7 +178,7 @@ fs.rmSync(dist,{recursive:true,force:true});
 fs.mkdirSync(dist,{recursive:true});
 if(fs.existsSync(path.join(root,'assets','og')))fs.cpSync(path.join(root,'assets','og'),path.join(dist,'og'),{recursive:true});
 if(fs.existsSync(path.join(root,'assets','media')))fs.cpSync(path.join(root,'assets','media'),path.join(dist,'media'),{recursive:true});
-for(const name of ['style.css','script.js','tokyo.svg'])fs.copyFileSync(path.join(root,'assets',name),path.join(dist,name));
+for(const name of ['style.css','script.js','tokyo.svg','bonkei.svg'])fs.copyFileSync(path.join(root,'assets',name),path.join(dist,name));
 fs.mkdirSync(path.join(dist,'headers'));
 for(const image of headerImages.values())for(const size of [image.small,image.large])fs.copyFileSync(path.join(root,'assets/headers',size.file),path.join(dist,'headers',size.file));
 fs.cpSync(path.join(root,'assets/fonts'),path.join(dist,'fonts'),{recursive:true});

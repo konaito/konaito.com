@@ -15,7 +15,7 @@ assert.match(narrow[2],/bonkei-narrow\.svg$/);
 for(const [name,width] of [['bonkei.svg',680],['bonkei-narrow.svg',360]]){
   const svg=read(`assets/${name}`);
   assert.equal(read(`dist/${name}`),svg);
-  assert.ok(Buffer.byteLength(svg)<20000,name);
+  assert.ok(Buffer.byteLength(svg)<16000,name);
   assert.ok(svg.includes(`viewBox="0 0 ${width} 140"`),name);
   assert.doesNotMatch(svg,/<(script|image|foreignObject|text|animate|style)\b|@import|href="(?!#)|url\((?!#)/);
 }

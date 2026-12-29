@@ -90,7 +90,7 @@ python3 -m http.server 8080 --directory dist
 | 焚き火にくべるコイン（トークン） | `burning-tokens` | なし |
 | 点と線のつながり | `complex-society`、`knowledge-space` | あり |
 
-山、雲、かすみ、地面の草むらは背景で、特定の記事はありません。
+山、遠くの松、雲、かすみ、地面の草むらは背景で、特定の記事はありません。
 
 ## 見出し画像
 

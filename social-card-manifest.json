@@ -755,6 +755,53 @@
       "bytes": 40754,
       "sha256": "cae68665a97be1407394d0e0b576d1602861271fd38303c66e8bbd7c246cefad",
       "imageAlt": "鬼畜-自分の悪意が見えなくなる日- — konaito.com"
+    },
+    "past-becomes-resume": {
+      "title": "Deep Research時代、調べられるわけがなかった過去が履歴書になる",
+      "lines": [
+        "Deep Research時代、",
+        "調べられるわけがなかった過去が",
+        "履歴書になる"
+      ],
+      "fontSize": 68,
+      "lineHeight": 89.76,
+      "layoutSource": "manual",
+      "emergencyBreaks": 0,
+      "maxLineWidth": 1020,
+      "bytes": 65957,
+      "sha256": "e44ec93ad5459b6e6bd4d12d721136c3f55833a56fb6516c05bb781e2e8f6d4a",
+      "imageAlt": "Deep Research時代、調べられるわけがなかった過去が履歴書になる — konaito.com"
+    },
+    "one-agent-per-person": {
+      "title": "AIエージェントを一人一つ持つ時代になった",
+      "lines": [
+        "AIエージェントを",
+        "一人一つ持つ時代になった"
+      ],
+      "fontSize": 78,
+      "lineHeight": 102.96000000000001,
+      "layoutSource": "manual",
+      "emergencyBreaks": 0,
+      "maxLineWidth": 936,
+      "bytes": 42599,
+      "sha256": "2c619f47066b935a45d96f9897f3f416e0cd112b9ed5b954ef6d95c69c5c3cba",
+      "imageAlt": "AIエージェントを一人一つ持つ時代になった — konaito.com"
+    },
+    "push-ai": {
+      "title": "pull型AI、cron型AIの感動はもう終わった。次はpush型AIだ",
+      "lines": [
+        "pull型AI、cron型AIの",
+        "感動はもう終わった。",
+        "次はpush型AIだ"
+      ],
+      "fontSize": 78,
+      "lineHeight": 102.96000000000001,
+      "layoutSource": "manual",
+      "emergencyBreaks": 0,
+      "maxLineWidth": 785.5399780273438,
+      "bytes": 66696,
+      "sha256": "68dc98726258aef0b084f06afd6163483446e654607d13539904cc83341ce148",
+      "imageAlt": "pull型AI、cron型AIの感動はもう終わった。次はpush型AIだ — konaito.com"
     }
   },
   "index": {

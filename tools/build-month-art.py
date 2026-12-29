@@ -1,13 +1,17 @@
 import math,pathlib,random,sys
-random.seed(7)
-INK,DARK,MID,LIGHT,PALE,RED='#222a36','#636e79','#9ba3ad','#c6ccd2','#e2e5e8','#eb4620'
-o=[]
+
+INK,DARK,MID,LIGHT,PALE,RED,DEEP,WHITE='#222a36','#636e79','#9ba3ad','#c6ccd2','#e2e5e8','#eb4620','#b9320f','#fff'
+
 def p(d,fill=INK,stroke=None,w=None,extra=''):
-    a=f'<path fill="{fill}" d="{d}"'
-    if stroke: a+=f' stroke="{stroke}" stroke-width="{w}"'
-    o.append(a+extra+'/>')
-def line(d,c,w,extra=''): p(d,'none',c,w,extra)
-def pad(cx,cy,rx,ry,fill,tex=True):
+    s=f' stroke="{stroke}" stroke-width="{w}"' if stroke else ''
+    return f'<path fill="{fill}" d="{d}"{s}{extra}/>'
+def line(d,c,w,extra=''): return p(d,'none',c,w,extra)
+def disc(x,y,r,fill=INK,stroke=None,w=None):
+    s=f' stroke="{stroke}" stroke-width="{w}"' if stroke else ''
+    return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}"{s}/>'
+ROUND=' stroke-linecap="round" stroke-linejoin="round"'
+
+def pad(cx,cy,rx,ry,fill=INK,needles=True):
     n=max(5,int(rx/6))
     xs=[cx-rx+2*rx*i/n for i in range(n+1)]
     d=f'M{cx-rx:.0f} {cy:.0f}'
@@ -17,117 +21,186 @@ def pad(cx,cy,rx,ry,fill,tex=True):
         ye=cy-ry*math.sqrt(max(0,1-((b-cx)/rx)**2))
         d+=f'Q{m:.0f} {y-3:.0f} {b:.0f} {ye:.0f}'
     d+=f'Q{cx+rx*.7:.0f} {cy+6:.0f} {cx+rx*.3:.0f} {cy+3:.0f}Q{cx:.0f} {cy+8:.0f} {cx-rx*.35:.0f} {cy+3:.0f}Q{cx-rx*.75:.0f} {cy+7:.0f} {cx-rx:.0f} {cy:.0f}Z'
-    p(d,fill)
-    if tex:
+    out=p(d,fill)
+    if needles:
         for row,f in ((0,.62),(1,.22),(2,-.1)):
             y=cy-ry*f
             half=rx*math.sqrt(max(0,1-min(1,max(f,0))**2))*.82
             x=cx-half+(row%2)*4
             while x<cx+half-3:
-                o.append(f'<use href="#t" x="{x:.0f}" y="{y+random.uniform(-1.5,1.5):.0f}"/>')
+                out+=f'<use href="#t" x="{x:.0f}" y="{y+random.uniform(-1.5,1.5):.0f}"/>'
                 x+=9
-o.append('<defs><path id="t" fill="none" stroke="#fff" stroke-width=".8" d="M0 0l2.5-2.5M2.5 0V-3.5M5 0l-2.500-2.500"/></defs>')
+    return out
 
-nodes=[(152,34),(182,16),(212,31),(156,62),(447,20),(482,37),(520,18),(566,34),(610,14)]
-line('M152 34L182 16 212 31 156 62 152 34M447 20L482 37 520 18 566 34 610 14M182 16l30 15',LIGHT,.8)
-for x,y in nodes: o.append(f'<circle cx="{x}" cy="{y}" r="2.200" fill="#fff" stroke="{MID}"/>')
-line('M2 118h30m-8 6h-22m178-42h30m-16-6h24M598 62h50m-30 6h46',LIGHT,1.200)
+def hermitage():
+    o=p('M0 0l7-20-2-13 9-11-1-20 11-8 1-12 9-4h44l6 7 10 4-3 18 9 10-3 16 8 13-3 10 7 10z')
+    o+=p('M30-84l-5 32 7 15-8 37h10l6-37-6-17 5-30zM76-78l-5 28 9 17-4 33h6l6-30-8-17 4-27z',DARK)
+    o+=line('M14-3l30-9-24-10 27-11-22-10 24-10-10-9 7-8',WHITE,1.8,' stroke-dasharray="4 1.5"')
+    o+=line('M87-52q16 2 19-12t9-14',INK,4,ROUND)
+    o+=pad(115,-80,15,7,INK,False)
+    o+=p('M32-86h36v-20H32z',WHITE,INK,2)
+    o+=p('M37-86v-14h11v14',PALE,INK,1.4)+line('M42.5-100v14M37-93h11',INK,.8)
+    o+=disc(59,-96,4.5,WHITE,INK,1.6)+line('M59-100.5v9M54.5-96h9',INK,.8)
+    o+=p('M22-104q14-3 22-15h12q8 12 22 15l-3 3H25z',RED)
+    o+=line('M35-105l10-12M50-105v-13M65-105l-10-12',DEEP,1.2)
+    o+=p('M44-119h12v-3H44z')+line('M50-122v-6',INK,1.4)
+    return o
 
-o.append('<g transform="translate(-54)">')
-p('M56 126q2-20 9-27 1-13 10-18 9 2 10 14 8 7 9 31z',PALE)
-p('M186 126q-1-30 6-42 0-20 13-27 8 6 7 19 11 6 8 22 9 9 9 28z',PALE)
-p('M82 126q0-24 7-32-1-17 11-25 5 7 5 16 9 9 8 41z',LIGHT)
+def head(x,y,flip=1):
+    o=f'<g transform="translate({x} {y}) scale({flip} 1)">'
+    o+=p('M-7-2q0-8 8-8t8 9l3 4-3 1q0 7-6 7l-6-1q-4-5-4-12z',PALE,INK,1.2)
+    o+=p('M-8 1q-4-14 9-13 10 0 9 10-5 1-8-4-2 6-6 6l1 7q-4-2-5-6z')
+    o+=disc(5,-1,1.1)+line('M5 6h3',INK,.9)
+    return o+'</g>'
 
-p('M98 126l6-18-2-12 8-10-1-19 9-7 1-11 8-4h34l5 7 9 3-2 17 8 9-3 15 7 12-2 9 6 9z',INK)
-p('M127 45l-4 30 6 14-7 37h9l5-35-5-17 4-29zM166 58l-5 26 8 16-4 26h5l5-28-7-15 3-22z',DARK)
-line('M112 122l26-9-22-10 24-11-20-10 22-10-10-8 9-5',"#fff",1.400,' stroke-dasharray="3 1.500"')
-p('M135 45V31h26v14z','#fff',INK,1.800)
-p('M128 33q12-3 20-14 8 11 20 14z',RED)
-p('M140 45V35h7v10zm12-10h5v5h-5z',INK)
-line('M148 19v-5',INK,1.200)
-line('M165 45q7-3 6-16m-1 4l-7-5m8 1l8-4',INK,1.800)
-pad(164,28,8,4,INK,False); pad(180,29,9,5,INK,False)
+def pusher():
+    o=p('M0 0l124-36V0z',LIGHT)+line('M0 0l124-36',INK,2.4)
+    o+=line('M62-6h44m-30 0',WHITE,1.4)+line('M84-14h30',WHITE,1.4)
+    o+='<g transform="translate(66 -19) rotate(-16.2)">'
+    o+=p('M0 0v-32h32V0z')+line('M4-4h24v-24H4zM4-28l24 24M10-28l18 18M4-22l18 18',WHITE,1)
+    o+=line('M38-26h12m-10 9h16m-20 9h10',MID,1.4,ROUND)+'</g>'
+    o+=line('M36-35l-9 14-14 16',INK,7.5,ROUND)+line('M38-34l13 9-2 12',INK,7.5,ROUND)
+    o+=p('M10-7l10 4-2 4-12-3zM46-16l12-2 1 4-12 4z')
+    o+=p('M30-36q4-16 17-25l10 7q-4 14-14 23z',DARK,INK,1.4)
+    o+=line('M37-34l8 5',WHITE,1.2)
+    o+=p('M35-52q-6 1-10 9l7 6 9-7z',RED)
+    o+=line('M50-54l9 10 12-5',INK,6,ROUND)+line('M50-54l9 10 12-5',DARK,3.4,ROUND)
+    o+=disc(72,-49,3,PALE,INK,1.2)
+    o+=head(57,-66)
+    return o
 
-o.append('</g>')
-o.append('<g transform="translate(-58)">')
-p('M196 126L292 97v29z',LIGHT)
-line('M196 126L292 97',INK,2)
-line('M262 121h30m-20-8h20m-6-7h6',"#fff",1.200)
-o.append(f'<g transform="translate(236 114) rotate(-16.800)"><path fill="{INK}" d="M0-25h24v25H0z"/><path fill="none" stroke="#fff" stroke-width="1" d="M4-21h16v17H4zM4-21l16 17"/></g>')
-o.append(f'<g fill="{INK}"><circle cx="212" cy="89" r="5.500"/></g>')
-line('M214 96l9 11',INK,7,' stroke-linecap="round"')
-line('M216 98l13 0 8-4M222 108l-3 10-9 3M222 108l9 2 0 7',INK,3.600,' stroke-linecap="round" stroke-linejoin="round"')
-o.append(f'<circle cx="283" cy="91" r="8" fill="#fff" stroke="{INK}" stroke-width="2.400"/><circle cx="283" cy="91" r="2" fill="{INK}"/>')
-line('M263 89h9m-14 6h13',MID,1.200)
+def pine(reach=True):
+    o=p('M26 0q20-4 26-13 12-18 2-34-12-20 7-37 16-13 13-32l8-2q7 23-10 38-14 13-5 29 13 25 0 41 7 8 30 10z')
+    o+=line('M62-70q-24 0-34-10t-34-7M75-99q22 2 32-7',INK,5.5,ROUND)
+    o+=line('M71-49q22 2 32-9t25-9' if reach else 'M71-49q19 2 31-9',INK,5.5,ROUND)
+    o+=line('M46-6q11-13 10-28m-5-11q-9-16 4-29m9-12q10-9 9-20',DARK,1.3)
+    o+=line('M52-18l13-7m-13-8l12-6m-15-18l13-6m-10-14l14 1m1-17l12 6',WHITE,1.3)
+    o+=line('M33-1q-18-1-30 1m65-2q16-3 36 2',INK,3,ROUND)
+    o+=pad(62,-112,54,22)+pad(-14,-88,42,17)+pad(24,-100,24,11,DARK)
+    if reach: o+=pad(128,-66,26,12)+pad(108,-102,28,12,DARK)+pad(96,-52,18,8,DARK,False)
+    else: o+=pad(108,-61,19,10)+pad(94,-103,26,11,DARK)
+    return o
 
-o.append('</g>')
-o.append('<g transform="translate(-80)">')
-p('M346 126q18-4 22-12 10-16 2-30-10-18 6-32 14-11 12-27l7-2q6 20-9 33-12 11-4 25 12 22 0 36 6 7 24 9z',INK)
-line('M374 66q-20 0-30-9t-32-6M386 80q20 2 30-8t34-9M390 40q18 2 28-6',INK,5,' stroke-linecap="round"')
-line('M366 122q10-12 9-26m-5-10q-8-14 4-26m8-10q9-9 8-18',DARK,1.200)
-line('M372 112l12-6m-12-8l11-5m-14-16l12-5m-9-13l12 1m1-15l11 5',"#fff",1.300)
-line('M352 125q-16-1-26 1m56-2q14-3 32 2',INK,2.600)
-pad(381,30,50,21,INK)
-pad(312,53,39,15,INK)
-pad(346,42,22,10,DARK)
-pad(455,66,42,16,INK)
-pad(424,37,25,11,DARK)
-pad(410,78,19,7,DARK,False)
+def arm():
+    o=p('M44 0v-8h7v-8h26v8h7v8z')+line('M48-4h4m22 0h4',WHITE,2,ROUND)
+    o+=line('M64-16L90-52 68-96',INK,11,ROUND)+line('M64-16L90-52 68-96',LIGHT,4,ROUND)
+    o+=line('M70-14q34-14 30-42',INK,1.4)
+    for x,y,r in ((64,-17,8),(90,-52,9),(68,-96,6.5)):
+        o+=disc(x,y,r,RED)+disc(x,y,r*.36,WHITE)
+    o+=line('M68-96l-16 12',INK,5,ROUND)
+    o+=p('M35-82L2-105l-2 4 29 25z',INK,WHITE,1,ROUND)
+    o+=p('M35-78L2-62l1 5 37-13z',INK,WHITE,1,ROUND)
+    for x,y in ((46,-68),(52,-83)):
+        o+=f'<ellipse cx="{x}" cy="{y}" rx="8" ry="6" fill="none" stroke="{INK}" stroke-width="3.500"/>'
+    o+=line('M36-80l6 9M36-80l11-3',INK,4,ROUND)+disc(35,-80,3,RED)
+    for x,y,a in ((10,-48,24),(24,-30,-38),(4,-17,12)):
+        o+=f'<g transform="translate({x} {y}) rotate({a})">'+p('M-8 0q7-7 16 0-9 6-16 0z')+line('M-8 0h13',WHITE,.8)+'</g>'
+    return o
 
-o.append('</g>')
-for x,w,c in ((220,30,DARK),(248,22,INK),(324,26,DARK),(348,18,INK),(136,12,DARK),(38,14,MID)):
-    p(f'M{x} 126q{w*.1:.0f}-8 {w*.35:.0f}-6 {w*.15:.0f}-7 {w*.35:.0f}-1 {w*.25:.0f}-1 {w*.3:.0f} 7z',c)
+def meal(spare=True):
+    o=p('M2-23h22v5H2zm3 5h4L6 0H2zm13 0h3l4 18h-4z',DARK) if spare else ''
+    o+=p('M30-34h50v5H30zm7 5h4L39 0h-4zm32 0h4l2 29h-4z')
+    o+=p('M87-27h30v5H87zm3 5h4L92 0h-4zm20 0h4l2 22h-4z')
+    o+=p('M113-27q8-22 0-38h-6q-14 4-16 18l-2 14q6 10 24 6z')
+    o+=line('M94-28q10 3 20 0',WHITE,1.2)
+    o+=p('M96-28l-24 1-4 24h9l5-18 24 2z',DARK,INK,1.4)
+    o+=p('M68-4h10v4H63z')
+    o+=p('M103-65l-7 1 5 8z',RED)
+    o+=line('M106-57l-9 17-22-2',INK,9,ROUND)+line('M106-57l-9 17-22-2',DARK,6,ROUND)
+    o+=disc(73,-43,3.6,PALE,INK,1.2)
+    o+=line('M76-45L55-52m20 11l-22-7',INK,1.3,ROUND)
+    o+=head(102,-77,-1)
+    o+=p('M58-46h22q-2 10-7 11v1h-8v-1q-6-1-7-11z',RED)+line('M61-42h16',WHITE,1.2)
+    o+=p('M34-46h20q-1 10-7 11v1h-7v-1q-5-1-6-11z')+line('M37-42h14',WHITE,1.2)
+    o+=line('M41-52q-5-5 0-10t0-10m9 19q4-4 0-8t0-7M68-52q-4-4 0-8t0-8',MID,1.4,ROUND)
+    return o
 
-o.append('<g transform="translate(-78)">')
-p('M492 126v-7h6v-6h20v6h6v7z',INK)
-line('M508 114L530 82 494 46',INK,8,' stroke-linejoin="round"')
-line('M508 114L530 82 494 46',"#fff",1.200,' stroke-dasharray="7 5"')
-for x,y,r in ((508,113,6),(530,82,7),(494,46,5.500)):
-    o.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{RED}"/><circle cx="{x}" cy="{y}" r="{r*.35:.1f}" fill="#fff"/>')
-line('M490 49l-14 5m14-5l-8 12m-6-7l-9-1m15 8l-3 9',INK,2.400,' stroke-linecap="round"')
-for x,y in ((462,89),(474,102),(453,109)):
-    p(f'M{x} {y}q5-5 10-1-4 5-10 1z',DARK)
-o.append('</g>')
-o.append(f'<path fill="none" stroke="{LIGHT}" stroke-width="3" d="M588 126q-8-18 2-32t-3-24m3 36q10-4 17-13"/>')
-pad(585,70,26,11,PALE,False); pad(612,92,20,9,PALE,False); pad(569,88,15,7,PALE,False)
-for x,w in ((452,44),(500,30),(566,52),(620,36)):
-    p(f'M{x} 126q{w*.15:.0f}-14 {w*.4:.0f}-10 {w*.2:.0f}-9 {w*.4:.0f} 0 {w*.15:.0f} 2 {w*.2:.0f} 10z',PALE)
-o.append('<g transform="translate(-62)">')
-o.append(f'<g fill="{INK}">')
-p('M544 108h44v4h-44zm6 4h3l-2 14h-3zm29 0h3l2 14h-3z',INK)
-p('M598 112h18v4h-18zm2 4h3l-2 10h-3zm11 0h3l2 10h-3z',INK)
-o.append('</g>')
-o.append(f'<circle cx="603" cy="77" r="7" fill="{INK}"/>')
-p('M597 87q9-4 13 3l5 22h-21l-11 2v11h-6v-15q1-3 5-4l10-2-1-9-10 5-2-4z',INK)
-p('M527 112h16v4h-16zm1 4h3l-2 10h-3zm10 0h3l2 10h-3z',MID)
-for x in (550,570):
-    p(f'M{x} 100h14q-1 8-7 8t-7-8z',RED if x==570 else INK)
-    line(f'M{x+5} 96q-4-4 0-8t0-8m6 15q3-4 0-7',MID,1.100)
+def board():
+    o=line('M10 0l8-40m36 40l-8-40M32-36V0',INK,2.6,ROUND)
+    o+=p('M3-86h58v46H3z',INK)+p('M7-82h50v38H7z',WHITE)
+    o+=line('M12-50h24L12-74zM12-57h7v7',INK,1.4,' stroke-linejoin="round"')
+    o+=disc(45,-69,7,'none',RED,1.6)+line('M45-69l5-5',RED,1.4)
+    o+=line('M38-55h15m-15 6h11',DARK,1.4,ROUND)
+    o+=p('M1-42h62v4H1z',DARK)+p('M42-45h10v3H42z',RED)
+    return o
 
-o.append('</g>')
-o.append('<g transform="translate(-78 -17)">')
-line('M672 44q-14-12-26 0t-20 22',MID,1.100,' stroke-dasharray="2.500 3"')
-p('M610 72l32-13-10 22-7-7z',RED)
-p('M625 74l17-15-21 11z','#b9320f')
+def coin(x,y,a):
+    o=f'<g transform="translate({x} {y}) rotate({a})">'
+    o+=p('M-8 0v3.5a8 4 0 0 0 16 0V0z',INK)
+    o+=f'<ellipse rx="8" ry="4" fill="{WHITE}" stroke="{INK}" stroke-width="1.4"/>'
+    return o+line('M-4 0h8',MID,1.2)+'</g>'
 
-o.append('</g>')
-o.append('<g transform="translate(-36)">')
-p('M626 126l8-34m30 34l-8-34','none',INK,2)
-p('M625 86h40v28h-40z','#fff',INK,2.200)
-line('M631 108h15V93zM646 108v-4h-4',INK,1.200)
-line('M650 95h10m-10 5h8m-8 5h10',DARK,1.200)
+def fire():
+    o=p('M2-22h48q-3 15-16 17l6 5H12l6-5Q5-7 2-22z')+line('M8-17h36',WHITE,1)
+    o+=p('M9-22q-6-14 6-22 0 9 6 11-1-19 14-29-5 14 6 22 5-1 4-8 9 9 1 26z',RED)
+    o+=p('M20-22q-2-8 6-15 0 5 5 7 6 4 2 8z',WHITE)
+    o+=coin(10,-64,-22)+coin(46,-78,26)
+    o+=line('M9-55q1 5 5 8M43-68q-3 6-7 8',MID,1.2,ROUND)
+    for i in range(3): o+=coin(59,-6-i*5,0)
+    return o
 
-o.append('</g>')
+def plane():
+    o=line('M62 20q-12-18-28-6T0 24',MID,1.4,' stroke-dasharray="3 3"')
+    o+=p('M0-4l46-18-14 34-10-10z',RED)+p('M22 2l24-24-31 16z',DEEP)+p('M22 2l1 12 6-7z',DEEP)
+    return o
 
-p('M636 112h32q-2 10-10 11l4 3h-20l4-3q-8-1-10-11z',INK)
-p('M641 112q-4-9 4-14 0 6 4 7 0-12 9-18-3 9 4 14 3-1 3-5 6 9 0 16z',RED)
-p('M649 112q-1-5 4-9 1 3 3 4 3 2 1 5z','#fff')
-for x,y in ((643,78),(664,89)):
-    o.append(f'<circle cx="{x}" cy="{y}" r="4.500" fill="#fff" stroke="{INK}" stroke-width="1.600"/><circle cx="{x}" cy="{y}" r="1.600" fill="{INK}"/>')
-p('M14 126h660l-7 9H22z',INK)
-p('M44 135h22l-3 5H47zm238 0h26l-4 5h-18zm316 0h22l-3 5h-16z',INK)
-line('M24 129.500h640',"#fff",.9)
-line('M36 132.500h66m92 0h58m150 0h84m52 0h40',DARK,1.200)
+def network(points,extra=''):
+    o=line('M'+' L'.join(f'{x} {y}' for x,y in points)+extra,LIGHT,1)
+    for x,y in points: o+=disc(x,y,2.6,WHITE,MID,1.1)
+    return o
 
-svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 140">'+''.join(o)+'</svg>\n'
-open(sys.argv[1] if len(sys.argv)>1 else pathlib.Path(__file__).resolve().parent.parent/'assets/bonkei.svg','w').write(svg)
+def hill(x,w,h,fill):
+    return p(f'M{x} 140q{w*.12:.0f}-{h*.2:.0f} {w*.22:.0f}-{h*.7:.0f} {w*.12:.0f}-{h*.45:.0f} {w*.28:.0f}-{h*.2:.0f} {w*.12:.0f}-{h*.3:.0f} {w*.24:.0f} 0 {w*.12:.0f} {h*.55:.0f} {w*.26:.0f} {h*.9:.0f}z',fill)
+
+def cloud(x,y,s=1):
+    return f'<g transform="translate({x} {y}) scale({s})">'+p('M0 0q0-8 10-8 2-10 14-10t15 9q12-2 13 9z',PALE)+'</g>'
+
+def far_pine(x,h):
+    o=line(f'M{x} 140q-3-{h*.5:.0f} 2-{h}',MID,2)
+    for dx,dy,r in ((3,h,11),(-7,h*.7,9),(9,h*.52,8)): o+=pad(x+dx,140-dy,r,r*.5,MID,False)
+    return o
+
+def mist(*marks):
+    return line(''.join(f'M{x} {y}h{w}' for x,y,w in marks),LIGHT,1.2)
+
+def moss(x,w,h,fill):
+    return p(f'M{x} 140q{w*.08:.0f}-{h} {w*.3:.0f}-{h*.7:.0f} {w*.18:.0f}-{h*.8:.0f} {w*.42:.0f} 0 {w*.16:.0f}-{h*.2:.0f} {w*.28:.0f} {h*.7:.0f}z',fill)
+
+def at(x,part,s=1,y=140):
+    return f'<g transform="translate({x} {y}) scale({s})">{part}</g>'
+
+def document(width,body):
+    needle='<defs><path id="t" fill="none" stroke="#fff" stroke-width=".8" d="M0 0l2.5-2.5M2.5 0V-3.5M5 0l-2.5-2.5"/></defs>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} 140">{needle}{body}</svg>\n'
+
+def wide_layout():
+    random.seed(7)
+    o=hill(60,150,80,PALE)+hill(170,100,52,LIGHT)+hill(350,120,66,PALE)+hill(432,90,44,LIGHT)+hill(540,130,86,PALE)
+    o+=cloud(146,34,.9)+cloud(436,46,.9)+cloud(628,28,.8)
+    o+=mist((96,66,30),(108,72,22),(222,84,28),(348,58,34),(360,64,18),(588,42,30),(600,48,22))
+    o+=far_pine(212,56)+far_pine(474,62)
+    o+=network([(138,60),(156,28),(188,44),(200,14)],' M156 28L200 14')
+    o+=network([(420,18),(446,38),(480,16),(512,30),(538,8)])
+    o+=at(548,plane(),.8,34)
+    o+=at(2,hermitage())+at(110,pusher(),.95)+at(250,pine())
+    o+=line('M392 74q12-6 22-16',INK,2.6,ROUND)+pad(414,54,8,5,DARK,False)
+    o+=at(398,arm())+at(480,meal(),.9)+at(586,board(),.74)+at(628,fire(),.76)
+    o+=moss(0,40,10,INK)+moss(100,34,9,DARK)+moss(226,60,11,DARK)+moss(308,64,9,INK)+moss(354,40,8,DARK)+moss(470,26,7,MID)+moss(658,22,7,DARK)
+    return document(680,o)
+
+def narrow_layout():
+    random.seed(7)
+    o=hill(56,100,82,PALE)+hill(176,100,62,LIGHT)+hill(258,102,92,PALE)
+    o+=cloud(150,22,.8)+cloud(318,42,.8)
+    o+=mist((84,60,22),(92,66,16),(318,56,26))
+    o+=network([(222,20),(246,38),(272,14),(300,24),(322,8)])
+    o+=at(310,plane(),.85,34)
+    o+=at(0,hermitage(),.98)+at(124,pine(False),.76)
+    o+=line('M194 83q10-3 15-14',INK,2.6,ROUND)+pad(208,67,7,4.5,DARK,False)
+    o+=at(188,arm(),.82)+at(236,meal(False),1.04)
+    o+=moss(0,36,10,INK)+moss(96,44,10,DARK)+moss(168,58,9,INK)
+    return document(360,o)
+
+assets=pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else pathlib.Path(__file__).resolve().parent.parent/'assets'
+(assets/'bonkei.svg').write_text(wide_layout())
+(assets/'bonkei-narrow.svg').write_text(narrow_layout())

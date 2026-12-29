@@ -49,5 +49,13 @@ export function formatArticleBody(body){
     if(!/[┌│├└]/.test(text))return whole;
     return `<pre class="text-diagram" tabindex="0" aria-label="原文の文字図"><code>${escape(alignReviewedDiagram(text))}</code></pre>`;
   });
+  if(body.id==='lean-p-np'){
+    // Qiita renders this article's $...$ formulas; show the same simple algebra outside code blocks.
+    const math=formula=>formula.trim().replaceAll('\\cdot','·').replace(/[NP]/g,'<i>$&</i>');
+    const formula=String.raw`((?:\\cdot|[NP0-9=() \-])+)`;
+    html=html.split(/(<pre[\s\S]*?<\/pre>)/).map((part,i)=>i%2?part:part
+      .replace(new RegExp(String.raw`<p>\$\$<br>\s*${formula}<br>\s*\$\$</p>`,'g'),(_,f)=>`<p><span class="inline-math">${math(f)}</span></p>`)
+      .replace(new RegExp(String.raw`\$${formula}\$`,'g'),(_,f)=>`<span class="inline-math">${math(f)}</span>`)).join('');
+  }
   return html;
 }

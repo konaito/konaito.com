@@ -75,14 +75,14 @@ test('balanced wrapping produces more even widths than greedy packing',()=>{
 test('BudouX phrase map reproduces original accessible title exactly',()=>{
   for(const article of articles) assert.equal(titlePhrases(article.title).join(''),article.title);
 });
-test('all 31 configured cards preserve manual breaks, fit, and stay comfortably readable',()=>{
-  assert.equal(articles.length,31);assert.equal(Object.keys(overrides).length,31);
+test('all configured cards preserve manual breaks, fit, and stay comfortably readable',()=>{
+  assert.equal(Object.keys(overrides).length,articles.length);
   for(const article of articles) {
     const result=fitTitle(article.title,measure,{override:overrides[article.id]});
     checkLayout(article.title,result);assert.equal(result.source,'manual');assert(result.fontSize>=53);
     assert.deepEqual(result.lines,normalizeTitle(overrides[article.id]));
   }
 });
-test('all 31 titles also have a non-truncating automatic fallback',()=>{
+test('all titles also have a non-truncating automatic fallback',()=>{
   for(const article of articles) checkLayout(article.title,fitTitle(article.title,measure));
 });

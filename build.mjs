@@ -30,7 +30,13 @@ if(bodies.length!==readableArticles.length || bodyById.size!==readableArticles.l
 for(const a of readableArticles){
   const body=bodyById.get(a.id);
   if(!body || !body.html || !body.textLength || !a.sources.some(source=>source.url===body.sourceUrl)) throw new Error(`Missing verified full text: ${a.id}`);
-  if(body.sourceUrl!==a.sources[0].url) throw new Error(`Body must use preferred source order note, X, Qiita: ${a.id}`);
+  // bodySourceUrl keeps an already published body when a higher-priority edition is added later.
+  if(body.sourceUrl!==(a.bodySourceUrl||a.sources[0].url)) throw new Error(`Body must use preferred source order note, X, Qiita: ${a.id}`);
+}
+// Works added after the first import record their own on-site date; the config value covers the initial set.
+const onSiteDate=a=>a.sitePublicationDate||config.articlePublicationDate;
+for(const a of articles){
+  if(onSiteDate(a)<a.earliestPublishedAt) throw new Error(`On-site publication cannot precede the original publication (set sitePublicationDate): ${a.id}`);
 }
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=x=>x.replaceAll('-','.');
@@ -128,14 +134,14 @@ for(let idx=0;idx<readableArticles.length;idx++){
   const content=`<nav class="breadcrumbs" aria-label="パンくず"><a href="${local('')}">記事一覧</a><span aria-hidden="true"> / </span><a href="${esc(local(themePath(a.primaryCategory)))}">${esc(themeNames[a.primaryCategory])}</a></nav>
 <article class="reading-page"><header class="article-header"><p class="eyebrow">${themeLinksHtml}</p><h1 class="balanced-title">${titleHTML(a)}</h1><p class="publication"><a href="https://konaito.github.io/" rel="author">konaito</a><span aria-hidden="true"> · </span>初出 <time datetime="${a.earliestPublishedAt}">${date(a.earliestPublishedAt)}</time>${revisedDate?`<span aria-hidden="true"> · </span>更新 <time datetime="${esc(a.siteModifiedTimestamp)}">${date(revisedDate)}</time>`:''}</p><p class="source-edition"><a href="${esc(source)}">${preferredPlatform}掲載版</a>${revisedDate?'をもとに改訂':'の本文を収録'}</p></header>
 ${toc}<div class="article-body">${formatArticleBody(body)}</div>
-<section class="article-provenance" aria-labelledby="sources"><h2 id="sources">掲載元</h2><ul class="publication-sources">${sourceList}</ul><p class="summary-note">初出・各掲載版の日付は日本時間です。このサイトへの本文掲載：<time datetime="${esc(config.articlePublicationDate)}">${date(config.articlePublicationDate)}</time>。${revisedDate?'本文は掲載元をもとに著者の方針で改訂したものです。':'本文は取得時点の掲載版です。'}原文の段落・見出しをもとに表示し、外部プレーヤーなどの埋め込みは掲載元へのリンクで案内しています。</p></section>
+<section class="article-provenance" aria-labelledby="sources"><h2 id="sources">掲載元</h2><ul class="publication-sources">${sourceList}</ul><p class="summary-note">初出・各掲載版の日付は日本時間です。このサイトへの本文掲載：<time datetime="${esc(onSiteDate(a))}">${date(onSiteDate(a))}</time>。${revisedDate?'本文は掲載元をもとに著者の方針で改訂したものです。':'本文は取得時点の掲載版です。'}原文の段落・見出しをもとに表示し、外部プレーヤーなどの埋め込みは掲載元へのリンクで案内しています。</p></section>
 <section class="related-section" aria-labelledby="related"><h2 id="related">あわせて読む</h2><ul class="related-reading">${related}</ul></section>${pager}<p class="back-link"><a href="${local('')}#${a.id}">記事一覧に戻る</a><a href="#top">先頭へ戻る</a></p></article>`;
   const articleMeta=[
-    `<meta property="article:published_time" content="${esc(config.articlePublicationDate)}">`,
+    `<meta property="article:published_time" content="${esc(onSiteDate(a))}">`,
     a.siteModifiedTimestamp?`<meta property="article:modified_time" content="${esc(a.siteModifiedTimestamp)}">`:'',
     `<meta property="article:section" content="${esc(themeNames[a.primaryCategory])}">`
   ].filter(Boolean).join('\n  ');
-  const graph=[person,website,{'@type':'WebPage','@id':absolute(relative)+'#page',url:absolute(relative),name:pageTitle,description,inLanguage:'ja',isPartOf:{'@id':website['@id']},mainEntity:{'@id':absolute(relative)+'#article'},breadcrumb:{'@id':absolute(relative)+'#breadcrumb'}},{'@type':'Article','@id':absolute(relative)+'#article',url:absolute(relative),headline:a.title,description,inLanguage:'ja',articleSection:themeNames[a.primaryCategory],keywords:a.categories.map(c=>themeNames[c]),wordCount:body.textLength,mainEntityOfPage:{'@id':absolute(relative)+'#page'},author:{'@id':person['@id']},publisher:{'@id':person['@id']},datePublished:config.articlePublicationDate,...(a.siteModifiedTimestamp?{dateModified:a.siteModifiedTimestamp}:{}),isBasedOn:source,citation:a.sources.map(s=>s.url),...(fs.existsSync(path.join(root,'assets',`og/${a.id}.png`))?{image:[assetURL(`og/${a.id}.png`)]}:{})},{'@type':'BreadcrumbList','@id':absolute(relative)+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'記事一覧',item:siteUrl},{'@type':'ListItem',position:2,name:themeNames[a.primaryCategory],item:absolute(themePath(a.primaryCategory))},{'@type':'ListItem',position:3,name:a.title,item:absolute(relative)}]}];
+  const graph=[person,website,{'@type':'WebPage','@id':absolute(relative)+'#page',url:absolute(relative),name:pageTitle,description,inLanguage:'ja',isPartOf:{'@id':website['@id']},mainEntity:{'@id':absolute(relative)+'#article'},breadcrumb:{'@id':absolute(relative)+'#breadcrumb'}},{'@type':'Article','@id':absolute(relative)+'#article',url:absolute(relative),headline:a.title,description,inLanguage:'ja',articleSection:themeNames[a.primaryCategory],keywords:a.categories.map(c=>themeNames[c]),wordCount:body.textLength,mainEntityOfPage:{'@id':absolute(relative)+'#page'},author:{'@id':person['@id']},publisher:{'@id':person['@id']},datePublished:onSiteDate(a),...(a.siteModifiedTimestamp?{dateModified:a.siteModifiedTimestamp}:{}),isBasedOn:source,citation:a.sources.map(s=>s.url),...(fs.existsSync(path.join(root,'assets',`og/${a.id}.png`))?{image:[assetURL(`og/${a.id}.png`)]}:{})},{'@type':'BreadcrumbList','@id':absolute(relative)+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'記事一覧',item:siteUrl},{'@type':'ListItem',position:2,name:themeNames[a.primaryCategory],item:absolute(themePath(a.primaryCategory))},{'@type':'ListItem',position:3,name:a.title,item:absolute(relative)}]}];
   pages.push({relative,html:render({title:pageTitle,description,relative,content,graph,imageId:a.id,imageAlt:a.title,ogType:'article',articleMeta})});
 }
 const dist=path.join(root,'dist');
@@ -152,10 +158,10 @@ fs.writeFileSync(path.join(dist,'404.html'),render({title:'ページが見つか
 fs.writeFileSync(path.join(dist,'robots.txt'),`User-agent: *\nAllow: /\n${config.indexable?`\nSitemap: ${absolute('sitemap.xml')}\n`:''}`);
 fs.writeFileSync(path.join(dist,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${config.indexable?pages.map(p=>`  <url><loc>${esc(absolute(p.relative))}</loc></url>`).join('\n'):''}\n</urlset>\n`);
 if(config.indexable){
-  const siteUpdated=readableArticles.map(a=>a.siteModifiedTimestamp||`${config.articlePublicationDate}T00:00:00+09:00`).sort((a,b)=>Date.parse(b)-Date.parse(a))[0]||`${config.articlePublicationDate}T00:00:00+09:00`;
+  const siteUpdated=readableArticles.map(a=>a.siteModifiedTimestamp||`${onSiteDate(a)}T00:00:00+09:00`).sort((a,b)=>Date.parse(b)-Date.parse(a))[0]||`${config.articlePublicationDate}T00:00:00+09:00`;
   const feedEntries=readableArticles.map(a=>{
     const url=absolute(articlePath(a.id));
-    const published=`${config.articlePublicationDate}T00:00:00+09:00`;
+    const published=`${onSiteDate(a)}T00:00:00+09:00`;
     const updated=a.siteModifiedTimestamp||published;
     const categoriesXml=a.categories.map(c=>`    <category term="${esc(c)}" label="${esc(themeNames[c])}"/>`).join('\n');
     return `  <entry>\n    <id>${esc(url)}</id>\n    <title>${esc(a.title)}</title>\n    <link href="${esc(url)}" rel="alternate" type="text/html"/>\n    <published>${esc(published)}</published>\n    <updated>${esc(updated)}</updated>\n    <summary>${esc(a.summary)}</summary>\n${categoriesXml}\n  </entry>`;

@@ -1,0 +1,80 @@
+[
+  {
+    "id": "line-read-receipts",
+    "sourceUrl": "https://qiita.com/konaito/items/5bb82f378fdeecaa6636",
+    "sourceTitle": "LINEの「既読」はどれくらい重い処理なのか？ メッセージ送信より多いかもしれない処理を考える",
+    "html": "<p><strong>LINEのMOATは、実は「既読」機能なんじゃないか。</strong></p>\n<p>そんなことを考えることがある。</p>\n<p>もちろん、LINEの最大の強みは利用者数とネットワーク効果だろう。ただ、既読がついた、つかない、既読無視された、といったことが人間関係にまで影響するのを見ると、あの小さな「既読」という機能は、想像以上にLINEのコミュニケーション体験を規定しているように思う。</p>\n<p>そして、エンジニアとしてもう一つ気になることがある。</p>\n<p><strong>LINEって、メッセージを送信する回数よりも、既読処理をする回数の方が多いんじゃないだろうか。</strong></p>\n<p>自分がメッセージを送信する回数は限られている。一方、LINEを開いて、友達から届いたメッセージを確認することは何度もある。</p>\n<p>しかも、LINEにはグループトークがある。</p>\n<p>100人のグループに誰かが1通のメッセージを送信すれば、残り99人がそれぞれ既読をつける可能性がある。</p>\n<p>そう考えると、既読処理は意外と大きな負荷になっているのではないか。</p>\n<p>気になったので、LINEの公開仕様を調べながら、既読という機能がどのように実装できるのかを考えてみた。</p>\n<blockquote>\n<p><strong>注意：</strong> この記事はLINEの公開ドキュメントをもとにした技術的な考察です。LINEの一般ユーザー向けトークにおける実際の既読処理回数や、現在の内部データベース設計を解説したものではありません。</p>\n</blockquote>\n<h2 id=\"section-1\">\n<span></span>そもそも既読とは何をしているのか</h2>\n<p>LINEでメッセージを送信すると、相手が確認したタイミングで「既読」が表示される。</p>\n<p>一見すると、ただ文字が変化するだけの機能だ。</p>\n<p>しかし、これをサーバー側の処理として考えると、少なくとも次のような仕事が必要になる。</p>\n<ol>\n<li>相手がメッセージを読んだことを検知する</li>\n<li>どのメッセージまで既読になったかを記録する</li>\n<li>必要に応じて送信者へ既読状態を伝える</li>\n<li>送信者の画面に既読を反映する</li>\n<li>複数端末間で既読状態を整合させる</li>\n</ol>\n<p>例えば、自分がスマートフォンでメッセージを確認すると、PC版LINEにも既読状態が反映される。</p>\n<p>これは、単にスマートフォン上の表示を変更すれば完結する機能ではないことを意味する。</p>\n<p>なお、LINEの<a href=\"https://help.line.me/line/?contentId=20021705&amp;lang=ja\" rel=\"noopener noreferrer\">公式ヘルプ</a>によると、端末によっては通知を受け取った時点で既読になる場合もある。</p>\n<p>つまり、厳密には「既読」は人間が実際に文章を読んだ証明ではなく、アプリケーションが管理する状態である。</p>\n<h2 id=\"section-2\">\n<span></span>既読処理はメッセージ送信よりも多いのか</h2>\n<p>ここは少し慎重に考える必要がある。</p>\n<p>実は、「既読処理の回数」と言っても、少なくとも3つの数え方がある。</p>\n<ul>\n<li>\n<strong>既読操作の回数：</strong> ユーザーがトークを開くなどした回数</li>\n<li>\n<strong>既読状態の変化数：</strong> 各メッセージが各受信者について未読から既読に変わった件数</li>\n<li>\n<strong>既読リクエスト数：</strong> サーバーに既読更新を依頼した回数</li>\n</ul>\n<p>この3つは一致しない。</p>\n<h3 id=\"section-3\">\n<span></span>1対1のトークでは？</h3>\n<p>AさんがBさんに100通送信したとする。</p>\n<p>Bさんがその100通をまとめて確認した場合、論理的には100件分の既読状態が変化する。</p>\n<p>しかし、100回のリクエストを送る必要があるとは限らない。</p>\n<p>「100通目まで読んだ」と1回だけ通知すれば十分だからだ。</p>\n<p>さらに、Bさんがその後何度もトークを開いたとしても、新しいメッセージがなければ既読状態は変化しない。</p>\n<p>したがって、1対1のトークにおいては、送信数より既読更新数の方が多いとは限らない。むしろ、複数メッセージをまとめて既読にする設計なら、更新リクエスト数は送信数より少なくなることもある。</p>\n<h3 id=\"section-4\">\n<span></span>グループトークでは？</h3>\n<p>ここからが面白い。</p>\n<p>100人のグループで、ある1人が100通のメッセージを送信し、残り99人全員がすべて確認したとする。</p>\n<table>\n<thead>\n<tr>\n<th>項目</th>\n<th>件数</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>送信メッセージ</td>\n<td>100件</td>\n</tr>\n<tr>\n<td>受信者数</td>\n<td>99人</td>\n</tr>\n<tr>\n<td>新たに成立する既読状態</td>\n<td>9,900件</td>\n</tr>\n</tbody>\n</table>\n<p>1通のメッセージについて、99人分の既読状態が存在する。</p>\n<p>この例では、送信された100通に対して、論理的な既読状態の変化は9,900件になる。</p>\n<p><strong>ただし、9,900件の既読状態が生じることと、9,900回DBに書き込むことはまったく別である。</strong></p>\n<p>99人が100通を一度に確認すれば、受信者ごとに1回の更新、合計99回で処理できるような設計も可能だ。</p>\n<p>逆に、各メッセージが届くたびに99人が確認すれば、更新の頻度は増える。</p>\n<p>つまり、既読処理の負荷は、単純なメッセージ数だけでなく、グループ人数、読まれるタイミング、バッチ処理の仕方に大きく左右される。</p>\n<h2 id=\"section-5\">\n<span></span>LINEには実際に「既読API」が存在する</h2>\n<p>調べてみると、LINEには既読状態を変更する公式APIが存在していた。</p>\n<p>LINE Developersによると、2025年11月5日からMessaging APIで既読をつける機能が一般に公開されている。</p>\n<p>このAPIはLINE公式アカウント向けのものであり、通常の個人間トークの内部実装をそのまま公開したものではない。</p>\n<p>しかし、興味深い仕様がある。</p>\n<p><strong>指定したメッセージだけでなく、それ以前のメッセージもまとめて既読にできる。</strong></p>\n<p>例えば、以下のようなリクエストだ。</p>\n<div><div><pre><code>curl <span>-X</span> POST https://api.line.me/v2/bot/chat/markAsRead <span>\\</span>\n  <span>-H</span> <span>\"Content-Type: application/json\"</span> <span>\\</span>\n  <span>-H</span> <span>\"Authorization: Bearer {channel access token}\"</span> <span>\\</span>\n  <span>-d</span> <span>'{\n    \"markAsReadToken\": \"{mark as read token}\"\n  }'</span>\n</code></pre></div></div>\n<p>メッセージのWebhookから取得した既読トークンを指定することで、そのメッセージまでを既読にできる。</p>\n<p>参考：<a href=\"https://developers.line.biz/ja/docs/messaging-api/mark-as-read/\" rel=\"noopener noreferrer\">LINE Developers「メッセージに既読をつける」</a></p>\n<p>この仕様から、少なくとも公式アカウント向けの公開APIでは、複数のメッセージを1件ずつ既読にする必要がないことがわかる。</p>\n<p>では、このような一括既読を実現するには、どんなデータ構造が効率的なのだろうか。</p>\n<h2 id=\"section-6\">\n<span></span>既読処理を愚直に実装するとどうなるか</h2>\n<p>自分でチャットアプリを作るとしたら、最初は次のようなテーブルを思いつくかもしれない。</p>\n<div><div><pre><code>message_read_status\n\nmessage_id | user_id | is_read\n-----------|---------|--------\n1          | A       | true\n1          | B       | true\n2          | A       | true\n2          | B       | false\n3          | A       | false\n3          | B       | false\n</code></pre></div></div>\n<p>メッセージとユーザーの組み合わせごとに既読状態を保存する。</p>\n<p>わかりやすい構造だが、大規模なチャットサービスでは問題になる。</p>\n<p>例えば、100人のグループに1万件のメッセージが送信されると、最大で約99万件の受信者別既読状態を管理することになる。</p>\n<p>しかも、新しいメッセージをまとめて既読にするたびに、大量のレコードを更新する実装になりかねない。</p>\n<p>この設計では、メッセージ数とグループ人数の積に比例して、既読管理のデータ量が増加する。</p>\n<h2 id=\"section-7\">\n<span></span>「どこまで読んだか」だけを保存すればよい</h2>\n<p>ここで発想を変えてみる。</p>\n<p>チャットのメッセージは、基本的に時系列に並んでいる。</p>\n<p>あるユーザーが100件目まで既読にしたとわかれば、それ以前のメッセージも既読として扱える。</p>\n<p>ならば、メッセージごとに既読状態を保存するのではなく、</p>\n<p><strong>ユーザーがそのトークの何番目のメッセージまで読んだか</strong></p>\n<p>だけを保存すればよい。</p>\n<div><div><pre><code>conversation_read_positions\n\nconversation_id | user_id | last_read_seq\n----------------|---------|--------------\ngroup_1         | A       | 100\ngroup_1         | B       | 95\ngroup_1         | C       | 80\n</code></pre></div></div>\n<p>これなら、基本的にトークとユーザーの組み合わせごとに1レコードで済む。</p>\n<p>例えば、メッセージ90が既読かどうかを調べるなら、</p>\n<div><div><pre><code><span>is_read</span> <span>=</span> <span>last_read_seq</span> <span>&gt;=</span> <span>message_seq</span>\n</code></pre></div></div>\n<p>という比較だけで判定できる。</p>\n<p>この方式は一般にHigh-Water Mark、あるいは既読カーソルを用いた設計と考えられる。</p>\n<p>なお、ここでは会話内で単調増加するシーケンス番号を使用している。</p>\n<h3 id=\"section-8\">\n<span></span>実装例</h3>\n<p>PostgreSQLなら、例えばこう書ける。</p>\n<div><div><pre><code><span>CREATE</span> <span>TABLE</span> <span>conversation_read_positions</span> <span>(</span>\n    <span>conversation_id</span> <span>BIGINT</span> <span>NOT</span> <span>NULL</span><span>,</span>\n    <span>user_id</span> <span>BIGINT</span> <span>NOT</span> <span>NULL</span><span>,</span>\n    <span>last_read_seq</span> <span>BIGINT</span> <span>NOT</span> <span>NULL</span> <span>DEFAULT</span> <span>0</span><span>,</span>\n    <span>PRIMARY</span> <span>KEY</span> <span>(</span><span>conversation_id</span><span>,</span> <span>user_id</span><span>)</span>\n<span>);</span>\n</code></pre></div></div>\n<p>既読位置の更新もシンプルだ。</p>\n<div><div><pre><code><span>INSERT</span> <span>INTO</span> <span>conversation_read_positions</span>\n    <span>(</span><span>conversation_id</span><span>,</span> <span>user_id</span><span>,</span> <span>last_read_seq</span><span>)</span>\n<span>VALUES</span>\n    <span>(</span><span>1</span><span>,</span> <span>42</span><span>,</span> <span>100</span><span>)</span>\n<span>ON</span> <span>CONFLICT</span> <span>(</span><span>conversation_id</span><span>,</span> <span>user_id</span><span>)</span>\n<span>DO</span> <span>UPDATE</span> <span>SET</span>\n    <span>last_read_seq</span> <span>=</span> <span>GREATEST</span><span>(</span>\n        <span>conversation_read_positions</span><span>.</span><span>last_read_seq</span><span>,</span>\n        <span>EXCLUDED</span><span>.</span><span>last_read_seq</span>\n    <span>);</span>\n</code></pre></div></div>\n<p><code>GREATEST</code>を使用しているのは、既読位置が後退しないようにするためだ。</p>\n<p>例えば、スマートフォンから100件目まで既読にした直後に、PCから80件目までの古い既読情報が届いたとしても、100という状態を維持できる。</p>\n<p>もちろん、ユーザーが本当にその会話に参加しているかなどの認可確認や、シーケンス番号の妥当性確認は別途必要になる。</p>\n<p>この設計なら、100件のメッセージをまとめて確認しても、既読位置の更新は基本的に1行で済む。</p>\n<p>一方、未読件数については、自分が送信したメッセージや削除済みメッセージなどを考慮する必要があるため、単純なシーケンス番号の引き算だけでは正確にならない場合もある。</p>\n<h2 id=\"section-9\">\n<span></span>それでも既読処理が軽いとは限らない</h2>\n<p>ここまで考えると、既読の保存は意外と軽くできそうだ。</p>\n<p>しかし、実際のサービスにはもう一つの問題がある。</p>\n<p><strong>既読状態を保存することと、その変化を他のユーザーに知らせることは別の処理である。</strong></p>\n<p>例えば100人のグループで、Aさんがメッセージを送信したとする。</p>\n<p>その後、ほかの99人が順番に既読をつける。</p>\n<p>送信者であるAさんには、以下のような表示が必要になる。</p>\n<div><div><pre><code>既読 1\n既読 2\n既読 3\n...\n既読 99\n</code></pre></div></div>\n<p>Aさんがトーク画面を開いているなら、新しい既読状態をリアルタイムに反映する必要がある。</p>\n<p>さらに、グループ内で複数人がメッセージを送信していれば、一人の既読位置更新によって、複数の送信者の画面に変化が生じる可能性もある。</p>\n<p>ここで問題になるのが、状態変更の通知、いわゆるFan-outだ。</p>\n<p>例えば設計によっては、次のような処理が発生する。</p>\n<div><div><pre><code>ユーザーが既読にする\n        ↓\nサーバーが既読位置を更新\n        ↓\n既読によって影響を受けるメッセージを特定\n        ↓\n関係する送信者へ更新を配信\n        ↓\n送信者側で既読表示を更新\n</code></pre></div></div>\n<p>この仕組みを愚直に実装すると、グループ人数が大きくなるほど通知や集計の負荷が問題になりやすい。</p>\n<p>そこで、既読更新を短時間にまとめたり、必要なクライアントだけに通知したり、既読数の再計算を減らすためのキャッシュを利用したりする設計が考えられる。</p>\n<p>既読の保存自体は1行の更新で済んでも、その後の通知や集計が必ず1回で終わるわけではない。</p>\n<h2 id=\"section-10\">\n<span></span>メッセージ送信と既読処理、結局どちらが重いのか</h2>\n<p>整理すると、次のようになる。</p>\n<table>\n<thead>\n<tr>\n<th>比較項目</th>\n<th>メッセージ送信</th>\n<th>既読処理</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>本文データの保存</td>\n<td>必要</td>\n<td>原則不要</td>\n</tr>\n<tr>\n<td>状態の保存</td>\n<td>必要</td>\n<td>必要</td>\n</tr>\n<tr>\n<td>受信側への配信</td>\n<td>必要</td>\n<td>送信者への状態通知が必要になる場合がある</td>\n</tr>\n<tr>\n<td>グループ人数の影響</td>\n<td>大きい</td>\n<td>大きい</td>\n</tr>\n<tr>\n<td>一括処理</td>\n<td>用途次第</td>\n<td>既読位置でまとめやすい</td>\n</tr>\n<tr>\n<td>主な最適化ポイント</td>\n<td>保存・配信・通知</td>\n<td>状態更新・集計・通知</td>\n</tr>\n</tbody>\n</table>\n<p>一般的な設計では、メッセージ送信には本文の保存や受信者への配信などが必要になるため、1リクエストあたりの仕事量は既読更新より大きくなりやすいと考えられる。</p>\n<p>一方、既読処理はメッセージ本文を持たない代わりに、非常に頻繁に発生しうる状態更新を効率的にさばく必要がある。</p>\n<p>したがって、<strong>「既読の方が重い」とは一概に言えないが、「既読の負荷は無視できる」とも言えない。</strong></p>\n<p>重要なのは、個々の処理の重さだけでなく、実際の処理回数とその分布である。</p>\n<h2 id=\"section-11\">\n<span></span>LINEのエンジニアリング記事から考える</h2>\n<p>LINEの技術ブログには、2020年の年始トラフィックへの対応について詳しく解説した記事がある。</p>\n<p><a href=\"https://engineering.linecorp.com/ja/blog/how-line-messaging-servers-prepare-for-new-year-traffic/\" rel=\"noopener noreferrer\">LINEのメッセージングサーバが新年のトラフィックに対応する過程</a></p>\n<p>記事によれば、当時のLINEのメッセージングサーバではRedisとHBaseを利用しており、RedisのIOPSやメモリ使用量を監視しながら負荷に対応していた。</p>\n<p>また、プッシュ通知のコンポーネントで大量のコネクションが生成され、パフォーマンスが低下した事例も紹介されている。</p>\n<p>もちろん、これは2020年当時のアーキテクチャの話であり、既読処理そのものの実装を説明した記事ではない。</p>\n<p>ただし、大規模なメッセージングサービスでは、個々の処理が小さくても、それが集中することでシステム全体に大きな影響を与えることがわかる。</p>\n<p>既読処理についても、同様に考える価値がありそうだ。</p>\n<h2 id=\"section-12\">\n<span></span>結論：既読は小さな機能だが、小さな処理とは限らない</h2>\n<p>LINEの既読機能について調べてみると、最初に抱いた疑問は少し変化した。</p>\n<p>「既読処理の方がメッセージ送信より多いのではないか」</p>\n<p>という問いに対する答えは、何を1回と数えるかによって変わる。</p>\n<p>1対1のトークでは、既読更新はまとめられるため、送信数より少なくなることもある。</p>\n<p>一方、グループトークでは、1通に対して人数分の既読状態が発生するため、論理的な既読状態の変化数はメッセージ送信数を大きく上回りうる。</p>\n<p>ただし、その大量の既読状態を、同じ数だけDBに書き込む必要はない。</p>\n<p>高々1つの既読位置を更新することで、数百、数千のメッセージに対する既読状態を表現できる設計があるからだ。</p>\n<p>そして、本当に難しいのは、記録した既読状態を、関係するユーザーにリアルタイムかつ効率的に伝えることなのかもしれない。</p>\n<p>最初に、LINEのMOATは既読機能なのではないかと書いた。</p>\n<p>もちろん、既読機能そのものは他のメッセージングアプリにも存在する。技術としての既読機能だけで、競争優位が生まれるわけではない。</p>\n<p>しかし、「既読がついたかどうか」を気にすることが日常のコミュニケーションに組み込まれているとすれば、その習慣や人間関係まで含めた体験は、単なる機能のコピーだけでは再現できないのかもしれない。</p>\n<p>そして、ユーザーにとってはたった2文字の表示でも、それを数千万人規模で矛盾なく動かすためには、さまざまな技術的工夫が必要になる。</p>\n<p><strong>アプリケーションの設計を考えるうえで面白いのは、ユーザーに見えている機能の大きさと、それを支えるシステムの複雑さは必ずしも比例しないということだ。</strong></p>\n<p>次にLINEで既読をつけるときは、その小さな状態変更がどのように処理されているのか、少し想像してみたい。</p>\n<hr>\n<h2 id=\"section-13\">\n<span></span>参考資料</h2>\n<ul>\n<li><a href=\"https://help.line.me/line/?contentId=20021705&amp;lang=ja\" rel=\"noopener noreferrer\">LINEヘルプセンター：トークの送信状況／既読／未読を確認するには？</a></li>\n<li><a href=\"https://developers.line.biz/ja/docs/messaging-api/mark-as-read/\" rel=\"noopener noreferrer\">LINE Developers：メッセージに既読をつける</a></li>\n<li><a href=\"https://developers.line.biz/ja/reference/messaging-api/\" rel=\"noopener noreferrer\">LINE Developers：Messaging APIリファレンス</a></li>\n<li><a href=\"https://engineering.linecorp.com/ja/blog/how-line-messaging-servers-prepare-for-new-year-traffic/\" rel=\"noopener noreferrer\">LINE Engineering：LINEのメッセージングサーバが新年のトラフィックに対応する過程</a></li>\n</ul>",
+    "textLength": 6549,
+    "toc": [
+      {
+        "id": "section-1",
+        "level": 2,
+        "text": "そもそも既読とは何をしているのか"
+      },
+      {
+        "id": "section-2",
+        "level": 2,
+        "text": "既読処理はメッセージ送信よりも多いのか"
+      },
+      {
+        "id": "section-3",
+        "level": 3,
+        "text": "1対1のトークでは？"
+      },
+      {
+        "id": "section-4",
+        "level": 3,
+        "text": "グループトークでは？"
+      },
+      {
+        "id": "section-5",
+        "level": 2,
+        "text": "LINEには実際に「既読API」が存在する"
+      },
+      {
+        "id": "section-6",
+        "level": 2,
+        "text": "既読処理を愚直に実装するとどうなるか"
+      },
+      {
+        "id": "section-7",
+        "level": 2,
+        "text": "「どこまで読んだか」だけを保存すればよい"
+      },
+      {
+        "id": "section-8",
+        "level": 3,
+        "text": "実装例"
+      },
+      {
+        "id": "section-9",
+        "level": 2,
+        "text": "それでも既読処理が軽いとは限らない"
+      },
+      {
+        "id": "section-10",
+        "level": 2,
+        "text": "メッセージ送信と既読処理、結局どちらが重いのか"
+      },
+      {
+        "id": "section-11",
+        "level": 2,
+        "text": "LINEのエンジニアリング記事から考える"
+      },
+      {
+        "id": "section-12",
+        "level": 2,
+        "text": "結論：既読は小さな機能だが、小さな処理とは限らない"
+      },
+      {
+        "id": "section-13",
+        "level": 2,
+        "text": "参考資料"
+      }
+    ],
+    "images": [],
+    "extractedAt": "2026-12-29T13:43:55Z",
+    "notes": [],
+    "sourceEdited": false
+  }
+]

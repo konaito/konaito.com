@@ -7,6 +7,15 @@
     "primarySourceUrl": "https://x.com/konaito_copilot/status/2106462292913373479",
     "sources": [
       {
+        "platform": "note",
+        "label": "note",
+        "url": "https://note.com/konaito/n/n17eda85fa4b8",
+        "publishedAt": "2026-10-18",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-10-18T18:31:57+09:00",
+        "modifiedTimestamp": null
+      },
+      {
         "platform": "X",
         "label": "X",
         "url": "https://x.com/konaito_copilot/status/2106462292913373479",
@@ -29,7 +38,8 @@
     "primaryCategory": "society",
     "categories": [
       "society"
-    ]
+    ],
+    "bodySourceUrl": "https://x.com/konaito_copilot/status/2106462292913373479"
   },
   {
     "id": "love-or-money",
@@ -861,5 +871,431 @@
     "categories": [
       "experiment"
     ]
+  },
+  {
+    "id": "grokbot-task-app",
+    "title": "Grokbotに送るプロンプト一つで、AI駆動なタスクアプリを作る",
+    "summary": "GitHubのissueをタスク置き場にし、ラベル1つでGrok BotがPRまで進める仕組みを、実測と導入プロンプトつきで紹介する。",
+    "primarySourceUrl": "https://qiita.com/konaito/items/14e937926053ee78f061",
+    "sources": [
+      {
+        "platform": "Qiita",
+        "label": "Qiita",
+        "url": "https://qiita.com/konaito/items/14e937926053ee78f061",
+        "publishedAt": "2026-12-09",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-12-09T01:09:39+09:00",
+        "modifiedTimestamp": "2026-12-09T01:54:42+09:00"
+      }
+    ],
+    "earliestPublishedAt": "2026-12-09",
+    "primaryCategory": "experiment",
+    "categories": [
+      "experiment",
+      "work"
+    ],
+    "sitePublicationDate": "2026-12-29"
+  },
+  {
+    "id": "digital-nature-engineer",
+    "title": "デジタルネイチャー時代のエンジニアの憂鬱",
+    "summary": "プロダクトに植えたエージェントが育つほど、理由を語りきれなくなる。説明責任と盆栽的な管理のあいだで考える。",
+    "primarySourceUrl": "https://qiita.com/konaito/items/7d2bba266c68f5f43af2",
+    "sources": [
+      {
+        "platform": "Qiita",
+        "label": "Qiita",
+        "url": "https://qiita.com/konaito/items/7d2bba266c68f5f43af2",
+        "publishedAt": "2026-12-02",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-12-02T20:04:32+09:00",
+        "modifiedTimestamp": "2026-12-02T20:41:16+09:00"
+      }
+    ],
+    "earliestPublishedAt": "2026-12-02",
+    "primaryCategory": "work",
+    "categories": [
+      "work",
+      "society"
+    ],
+    "sitePublicationDate": "2026-12-29"
+  },
+  {
+    "id": "lean-p-np",
+    "title": "LEAN実践！P＝NPを検証してみた",
+    "summary": "「P = NP」のジョーク証明を定理証明支援系Leanで1行ずつ検査し、どこで成り立たなくなるかを確かめる。",
+    "primarySourceUrl": "https://qiita.com/konaito/items/7ae2c6e48fb6f477854f",
+    "sources": [
+      {
+        "platform": "Qiita",
+        "label": "Qiita",
+        "url": "https://qiita.com/konaito/items/7ae2c6e48fb6f477854f",
+        "publishedAt": "2026-11-26",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-11-26T18:04:28+09:00",
+        "modifiedTimestamp": "2026-11-26T19:17:08+09:00"
+      }
+    ],
+    "earliestPublishedAt": "2026-11-26",
+    "primaryCategory": "experiment",
+    "categories": [
+      "experiment"
+    ],
+    "sitePublicationDate": "2026-12-29"
+  },
+  {
+    "id": "flutter-expo-tokens",
+    "title": "AIにアプリを書かせるなら、FlutterやExpoはまだ要るのか。3段階のアプリでトークンを測った",
+    "summary": "同じ仕様のアプリをFlutter、Expo、ネイティブ2本でClaude Codeに書かせ、使ったトークンとコストを比べる。",
+    "primarySourceUrl": "https://qiita.com/konaito/items/3c33e5d17b86e9a30386",
+    "sources": [
+      {
+        "platform": "Qiita",
+        "label": "Qiita",
+        "url": "https://qiita.com/konaito/items/3c33e5d17b86e9a30386",
+        "publishedAt": "2026-11-18",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-11-18T16:31:51+09:00",
+        "modifiedTimestamp": "2026-11-18T16:58:18+09:00"
+      }
+    ],
+    "earliestPublishedAt": "2026-11-18",
+    "primaryCategory": "experiment",
+    "categories": [
+      "experiment",
+      "work"
+    ],
+    "sitePublicationDate": "2026-12-29"
+  },
+  {
+    "id": "one-product-one-agent",
+    "title": "Claude Codeを「自分の分身」として使うのをやめた。1プロダクト1エージェントという設計",
+    "summary": "AIを自分の分身にするのではなく、プロダクトに専属のエージェントを置く運用の考え方と構成。",
+    "primarySourceUrl": "https://qiita.com/konaito/items/eb817a74f01756c7f8a0",
+    "sources": [
+      {
+        "platform": "Qiita",
+        "label": "Qiita",
+        "url": "https://qiita.com/konaito/items/eb817a74f01756c7f8a0",
+        "publishedAt": "2026-11-16",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-11-16T13:17:05+09:00",
+        "modifiedTimestamp": "2026-11-16T13:17:05+09:00"
+      }
+    ],
+    "earliestPublishedAt": "2026-11-16",
+    "primaryCategory": "work",
+    "categories": [
+      "work",
+      "experiment"
+    ],
+    "sitePublicationDate": "2026-12-29"
+  },
+  {
+    "id": "unknown-math",
+    "title": "君は数学なんて知らない",
+    "summary": "友達の相談をきっかけに、人が聞こうとも思わない問題にAIがどう気づけるかを考える。",
+    "primarySourceUrl": "https://note.com/konaito/n/n850decfc16c5",
+    "sources": [
+      {
+        "platform": "note",
+        "label": "note",
+        "url": "https://note.com/konaito/n/n850decfc16c5",
+        "publishedAt": "2026-11-11",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-11-11T15:31:08+09:00",
+        "modifiedTimestamp": null
+      }
+    ],
+    "earliestPublishedAt": "2026-11-11",
+    "primaryCategory": "life",
+    "categories": [
+      "life",
+      "work"
+    ],
+    "sitePublicationDate": "2026-12-29"
+  },
+  {
+    "id": "prompt-shop-graduate",
+    "title": "プロンプト屋を卒業した",
+    "summary": "プロンプトを書いて作らせる仕事から、依頼する人自身がAIに頼める環境を整える仕事への変化の記録。",
+    "primarySourceUrl": "https://qiita.com/konaito/items/9b8c509e05c3fbfcd73b",
+    "sources": [
+      {
+        "platform": "Qiita",
+        "label": "Qiita",
+        "url": "https://qiita.com/konaito/items/9b8c509e05c3fbfcd73b",
+        "publishedAt": "2026-11-04",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-11-04T13:56:22+09:00",
+        "modifiedTimestamp": "2026-11-04T13:56:22+09:00"
+      }
+    ],
+    "earliestPublishedAt": "2026-11-04",
+    "primaryCategory": "work",
+    "categories": [
+      "work"
+    ],
+    "sitePublicationDate": "2026-12-29"
+  },
+  {
+    "id": "math-as-values",
+    "title": "AI時代、ツールとしての数学は終わった。数学は価値観だ。",
+    "summary": "AIが数学を扱う時代に、道具としてではなく世界の見方として数学を学ぶ理由を書く。",
+    "primarySourceUrl": "https://note.com/konaito/n/n69fe9358261a",
+    "sources": [
+      {
+        "platform": "note",
+        "label": "note",
+        "url": "https://note.com/konaito/n/n69fe9358261a",
+        "publishedAt": "2026-10-20",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-10-20T04:43:21+09:00",
+        "modifiedTimestamp": null
+      }
+    ],
+    "earliestPublishedAt": "2026-10-20",
+    "primaryCategory": "life",
+    "categories": [
+      "life",
+      "work"
+    ],
+    "sitePublicationDate": "2026-12-29"
+  },
+  {
+    "id": "rational-world",
+    "title": "世界が合理的に動き始める",
+    "summary": "買う側にも売る側にもエージェントが立つとき、市場と人間の役割がどう変わるかを考える。",
+    "primarySourceUrl": "https://note.com/konaito/n/nb47604913c61",
+    "sources": [
+      {
+        "platform": "note",
+        "label": "note",
+        "url": "https://note.com/konaito/n/nb47604913c61",
+        "publishedAt": "2026-10-20",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-10-20T04:35:16+09:00",
+        "modifiedTimestamp": null
+      }
+    ],
+    "earliestPublishedAt": "2026-10-20",
+    "primaryCategory": "society",
+    "categories": [
+      "society",
+      "work"
+    ],
+    "sitePublicationDate": "2026-12-29"
+  },
+  {
+    "id": "can-ai-still-do",
+    "title": "AIにできることはまだあるかい。僕にできることはまだあるかい。",
+    "summary": "ChatGPTの登場で大学を休学して起業した日々を振り返り、AIにできることを探し続けた先で、自分にできることを問う。",
+    "primarySourceUrl": "https://note.com/konaito/n/n3ec425cc3397",
+    "sources": [
+      {
+        "platform": "note",
+        "label": "note",
+        "url": "https://note.com/konaito/n/n3ec425cc3397",
+        "publishedAt": "2026-12-25",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-12-25T00:20:53+09:00",
+        "modifiedTimestamp": null
+      }
+    ],
+    "earliestPublishedAt": "2026-12-25",
+    "primaryCategory": "life",
+    "categories": [
+      "life",
+      "work"
+    ],
+    "sitePublicationDate": "2026-12-29"
+  },
+  {
+    "id": "self-responsibility-society",
+    "title": "AI時代は、究極の自己責任社会。",
+    "summary": "3000円でアプリが作れる時代に、環境を理由にできなくなる社会の厳しさを考える。",
+    "primarySourceUrl": "https://note.com/konaito/n/n61497d02cc0b",
+    "sources": [
+      {
+        "platform": "note",
+        "label": "note",
+        "url": "https://note.com/konaito/n/n61497d02cc0b",
+        "publishedAt": "2026-12-12",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-12-12T22:00:09+09:00",
+        "modifiedTimestamp": null
+      }
+    ],
+    "earliestPublishedAt": "2026-12-12",
+    "primaryCategory": "society",
+    "categories": [
+      "society",
+      "work"
+    ],
+    "sitePublicationDate": "2026-12-29"
+  },
+  {
+    "id": "beyond-expertise",
+    "title": "人間が詳しくなければAIを使いこなせない時代は終わった",
+    "summary": "人が質問しなくてもAIが問題に気づくために、語彙の索引や教材の学習がどう働くかを考える。",
+    "primarySourceUrl": "https://note.com/konaito/n/n30a4ac821d77",
+    "sources": [
+      {
+        "platform": "note",
+        "label": "note",
+        "url": "https://note.com/konaito/n/n30a4ac821d77",
+        "publishedAt": "2026-12-11",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-12-11T22:26:29+09:00",
+        "modifiedTimestamp": null
+      }
+    ],
+    "earliestPublishedAt": "2026-12-11",
+    "primaryCategory": "work",
+    "categories": [
+      "work",
+      "society"
+    ],
+    "sitePublicationDate": "2026-12-29"
+  },
+  {
+    "id": "remaining-friction",
+    "title": "シンギュラリティと残った摩擦",
+    "summary": "何でも百点になる世界で、友達との勝負だけが思い通りにならない。摩擦が消えた先に残るものを描く短編小説。",
+    "primarySourceUrl": "https://note.com/konaito/n/n374c115280b7",
+    "sources": [
+      {
+        "platform": "note",
+        "label": "note",
+        "url": "https://note.com/konaito/n/n374c115280b7",
+        "publishedAt": "2026-12-06",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-12-06T13:08:52+09:00",
+        "modifiedTimestamp": null
+      }
+    ],
+    "earliestPublishedAt": "2026-12-06",
+    "primaryCategory": "life",
+    "categories": [
+      "life",
+      "society"
+    ],
+    "sitePublicationDate": "2026-12-29"
+  },
+  {
+    "id": "burning-tokens",
+    "title": "トークンの燃やし方。AI時代、失われる友達との共有体験",
+    "summary": "よく聴いたアーティストの1位は自分だった。トークンを趣味に燃やすことと、失われる友達との共有体験を考える。",
+    "primarySourceUrl": "https://note.com/konaito/n/n6aa5f6678f6c",
+    "sources": [
+      {
+        "platform": "note",
+        "label": "note",
+        "url": "https://note.com/konaito/n/n6aa5f6678f6c",
+        "publishedAt": "2026-12-03",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-12-03T20:56:32+09:00",
+        "modifiedTimestamp": null
+      }
+    ],
+    "earliestPublishedAt": "2026-12-03",
+    "primaryCategory": "life",
+    "categories": [
+      "life",
+      "society"
+    ],
+    "sitePublicationDate": "2026-12-29"
+  },
+  {
+    "id": "line-read-receipts",
+    "title": "LINEの「既読」はどれくらい重い処理なのか？ メッセージ送信より多いかもしれない処理を考える",
+    "summary": "LINEの「既読」は何回処理されるのか。公開仕様を手がかりに、データ構造と通知の負荷を考える。",
+    "primarySourceUrl": "https://qiita.com/konaito/items/5bb82f378fdeecaa6636",
+    "sources": [
+      {
+        "platform": "Qiita",
+        "label": "Qiita",
+        "url": "https://qiita.com/konaito/items/5bb82f378fdeecaa6636",
+        "publishedAt": "2026-11-11",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-11-11T14:14:58+09:00",
+        "modifiedTimestamp": "2026-11-11T14:14:58+09:00"
+      }
+    ],
+    "earliestPublishedAt": "2026-11-11",
+    "primaryCategory": "experiment",
+    "categories": [
+      "experiment"
+    ],
+    "sitePublicationDate": "2026-12-29"
+  },
+  {
+    "id": "hacking-business-model",
+    "title": "ハッキングは免れない。個人情報を集めるビジネスモデルは、これからどうなるのか。",
+    "summary": "侵入される可能性を前提にすると、個人情報を集めて持ち続ける事業はどう変わるのかを考える。",
+    "primarySourceUrl": "https://qiita.com/konaito/items/11f12c7c686a50c54819",
+    "sources": [
+      {
+        "platform": "Qiita",
+        "label": "Qiita",
+        "url": "https://qiita.com/konaito/items/11f12c7c686a50c54819",
+        "publishedAt": "2026-10-22",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-10-22T21:01:27+09:00",
+        "modifiedTimestamp": "2026-10-26T13:36:23+09:00"
+      }
+    ],
+    "earliestPublishedAt": "2026-10-22",
+    "primaryCategory": "society",
+    "categories": [
+      "society"
+    ],
+    "sitePublicationDate": "2026-12-29"
+  },
+  {
+    "id": "woman-who-killed-a-woman",
+    "title": "女は女を殺した",
+    "summary": "夫の死と子供たちの事故の後、ある女が母を殺すまで。それは誰のせいなのかを問う短編小説。",
+    "primarySourceUrl": "https://note.com/konaito_/n/nbfb93dc778bd",
+    "sources": [
+      {
+        "platform": "note",
+        "label": "note",
+        "url": "https://note.com/konaito_/n/nbfb93dc778bd",
+        "publishedAt": "2026-04-17",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-04-17T18:22:20+09:00",
+        "modifiedTimestamp": null
+      }
+    ],
+    "earliestPublishedAt": "2026-04-17",
+    "primaryCategory": "life",
+    "categories": [
+      "life"
+    ],
+    "sitePublicationDate": "2026-12-29"
+  },
+  {
+    "id": "unseen-malice",
+    "title": "鬼畜-自分の悪意が見えなくなる日-",
+    "summary": "立ち飲み屋で出会った若い男を家に住まわせた語り手が、男が罪を重ねるまでの二年を振り返り、自分の悪意が見えなくなる過程を描く小説。",
+    "primarySourceUrl": "https://note.com/konaito_/n/n8b833a165414",
+    "sources": [
+      {
+        "platform": "note",
+        "label": "note",
+        "url": "https://note.com/konaito_/n/n8b833a165414",
+        "publishedAt": "2026-04-17",
+        "publishedAtVerified": true,
+        "publishedTimestamp": "2026-04-17T18:38:04+09:00",
+        "modifiedTimestamp": null
+      }
+    ],
+    "earliestPublishedAt": "2026-04-17",
+    "primaryCategory": "life",
+    "categories": [
+      "life"
+    ],
+    "sitePublicationDate": "2026-12-29"
   }
 ]

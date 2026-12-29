@@ -6,8 +6,8 @@ import { createCanvas, loadImage } from '@napi-rs/canvas';
 const root = new URL('../../../',import.meta.url);
 const manifest=JSON.parse(await fs.readFile(new URL('social-card-manifest.json',root),'utf8'));
 
-test('all 32 generated PNGs match their dimensions, manifests and conservative size budget',async()=>{
-  const records={...manifest.articles,index:manifest.index};assert.equal(Object.keys(records).length,32);
+test('all generated PNGs match their dimensions, manifests and conservative size budget',async()=>{
+  const records={...manifest.articles,index:manifest.index};assert.equal(Object.keys(records).length,JSON.parse(await fs.readFile(new URL('articles.json',root),'utf8')).length+1);
   for (const [id,record] of Object.entries(records)) {
     const bytes=await fs.readFile(new URL(`assets/og/${id}.png`,root));
     assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');

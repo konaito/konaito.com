@@ -71,7 +71,7 @@ python3 -m http.server 8080 --directory dist
 
 それより前の月は同じページの下に並び、月の一覧から移れます。投稿の無い月は出しません。題名の検索とテーマの絞り込みは、全作品が対象です。JavaScriptが無くても全作品へのリンクをたどれます。
 
-見た目は news.konaito.com（[konaito/x-tl-digest](https://github.com/konaito/x-tl-digest)、MIT）に合わせています。月見出しの挿絵 `assets/bonkei.svg` はこのサイトの記事の題材から描いた盆景です。同じリポジトリから取った `assets/tokyo.svg` は、どのページからも参照していません。
+見た目は news.konaito.com（[konaito/x-tl-digest](https://github.com/konaito/x-tl-digest)、MIT）に合わせています。月見出しの挿絵 `assets/bonkei.svg` はこのサイトの記事の題材から描いた盆景で、`python3 tools/build-month-art.py` で作り直せます。同じリポジトリから取った `assets/tokyo.svg` は、どのページからも参照していません。
 
 ## 見出し画像
 

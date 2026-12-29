@@ -1,7 +1,62 @@
 const select=document.getElementById('theme-select');
-const articles=document.querySelectorAll('[data-categories]');
-const status=document.getElementById('filter-status');
-select.addEventListener('change',()=>{let count=0;for(const article of articles){const visible=select.value==='all'||article.dataset.categories.split(' ').includes(select.value);article.hidden=!visible;if(visible)count++;}status.textContent=`${select.selectedOptions[0].textContent}：${count}本の記事を表示しています。`;});
+const search=document.getElementById('title-search');
+const searchBox=search?.closest('.search');
+const normalize=value=>value.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+if(searchBox)searchBox.hidden=false;
+if(select){
+  const articles=document.querySelectorAll('[data-categories]');
+  const status=document.getElementById('filter-status');
+  const monthLinks=document.querySelectorAll('[data-month-link]');
+  const apply=()=>{
+    const query=normalize(search?.value||'');
+    const months=new Set();
+    let count=0;
+    for(const article of articles){
+      const visible=(select.value==='all'||article.dataset.categories.split(' ').includes(select.value))&&(!query||normalize(article.dataset.title).includes(query));
+      article.hidden=!visible;
+      if(visible){count++;months.add(article.dataset.month);}
+    }
+    for(const link of monthLinks)link.hidden=!months.has(link.dataset.monthLink);
+    const theme=select.selectedOptions[0].textContent;
+    status.textContent=query?`「${search.value.trim()}」・${theme}：${count}本の記事を表示しています。`:`${theme}：${count}本の記事を表示しています。`;
+    if(!query&&select.value==='all')status.dataset.idle='';else delete status.dataset.idle;
+  };
+  select.addEventListener('change',apply);
+  search?.addEventListener('input',apply);
+  // Storage can be blocked; the rest of the page must keep working.
+  let stored=null;
+  try{
+    stored=window.sessionStorage.getItem('title-search');
+    window.sessionStorage.removeItem('title-search');
+  }catch{}
+  if(search&&stored){
+    search.value=stored;
+    apply();
+  }
+}else{
+  search?.addEventListener('keydown',event=>{
+    if(event.key!=='Enter'||event.isComposing||!search.value.trim())return;
+    try{window.sessionStorage.setItem('title-search',search.value.trim());}catch{}
+    window.location.href=searchBox.dataset.home;
+  });
+}
+
+const contents=document.querySelector('.contents');
+const rail=document.querySelector('.table-of-contents');
+if(contents||rail){
+  const compact=window.matchMedia('(max-width: 959px)');
+  const setLayout=()=>{
+    if(contents)contents.open=!compact.matches;
+    if(rail)rail.open=!compact.matches;
+  };
+  setLayout();
+  compact.addEventListener('change',setLayout);
+  contents?.classList.add('enhanced');
+  const close=()=>{if(compact.matches)contents.open=false;};
+  contents?.addEventListener('click',event=>{if(event.target.closest('a'))close();});
+  contents?.addEventListener('focusout',event=>{if(event.relatedTarget&&!contents.contains(event.relatedTarget))close();});
+  contents?.addEventListener('keydown',event=>{if(event.key==='Escape'&&compact.matches){close();contents.querySelector('summary').focus();}});
+}
 
 const chart=document.querySelector('.publication-chart');
 if(chart){

@@ -22,8 +22,12 @@ python3 -m http.server 8080 --directory dist
 - 共通レイアウト: `template.html`
 - 原文を変えない表示補正: `article-format.mjs`（X本文の改行、文字図、確認済みの数式記法）
 - トップページ: `template-index.html`
+- 月の決め方: `month-model.mjs`
+- 見出し画像: `assets/headers/`、`header-images.json`、`header-image-excludes.json`
+- Mermaidの図: `article-diagrams.mjs` と `assets/media/`、再生成は `node tools/mermaid/render.mjs`
+- 公開後の確認: `node scripts/check-live.mjs https://konaito.com`
 - 公開の折れ線グラフ: `publication-chart.mjs`（最初の検証済み公開日時を横軸、作品の通し番号を縦軸に使用）
-- スタイル・絞り込み: `assets/style.css` / `assets/script.js`
+- スタイル・検索・絞り込み: `assets/style.css` / `assets/script.js`
 - 正規URL・検索設定: `site.config.json`
 - 記事別カード画像: `assets/og/`
 - 画像内のタイトル改行: `social-card-titles.json`
@@ -60,6 +64,31 @@ python3 -m http.server 8080 --directory dist
 初出の日付と、このサイトへの本文掲載日は区別します。`articles.json` の `sitePublicationDate` がその作品の収録日です。指定の無い作品は `site.config.json` の `articlePublicationDate` を使います。あとから足す作品には `sitePublicationDate` を書き、`articlePublicationDate` は変えません。構造化データの `datePublished` にはこのサイトでの掲載日を使い、元記事は `isBasedOn` と掲載元リンクで示します。元媒体のcanonical設定は変更していません。
 削除・非公開・下書きの記事や、公開元で確認できない本文履歴は収録対象外です。
 追跡Cookieとアクセス数表示は使用していません。
+
+## トップの並び
+
+初回公開日（日本時間）の月で記事をまとめ、投稿のある最も新しい月を先頭に出します。月はビルド時に記事データから決めます。ビルドした日付や、このサイトへの掲載日は使いません。新しい年になっても投稿が無いうちは、最後に投稿のあった月が先頭に残ります。
+
+それより前の月は同じページの下に並び、月の一覧から移れます。投稿の無い月は出しません。題名の検索とテーマの絞り込みは、全作品が対象です。JavaScriptが無くても全作品へのリンクをたどれます。
+
+見た目は news.konaito.com（[konaito/x-tl-digest](https://github.com/konaito/x-tl-digest)、MIT）に合わせています。`assets/tokyo.svg` は同じリポジトリから取りました。
+
+## 見出し画像
+
+noteとXの見出し画像を一覧と記事ページに出します。画像は掲載先から直接読み込まず、変換して `assets/headers/` にコミットしたものを配ります。通常のビルドに追加パッケージは要りません。画像の無い作品は、一覧ではテーマ名の枠を出します。
+
+記事を足すときは次のコマンドで取り込みます。macOSの `sips` を使います。
+
+```sh
+node scripts/import-header-image.mjs <article-id>
+node scripts/import-header-image.mjs <article-id> --platform X
+```
+
+noteは `data.eyecatch`、Xは `api.fxtwitter.com` の記事カバーを取ります。Qiitaの自動生成画像は使いません。記事ページの代替テキストは `--alt` で指定します。画像の中の文が題名と違うときに、その文を書きます。同じなら指定しません。一覧の画像は見出しの隣に出るので空にします。noteのみんなのフォトギャラリーの画像は、取り込みの時点で止まります。
+
+取り込みは一覧用（幅320px）と記事ページ用（幅1120pxまで）を作り、位置情報などのメタデータを消します。
+
+コミットする前に画像を目で見てください。素材サイトの透かし、他人の作品やキャラクター、本人以外の実在の人物などが写る画像は使いません。そのidと理由を `header-image-excludes.json` に書き、取り込んだファイルと `header-images.json` の項目があれば消します。publicのリポジトリなので、外す画像は一度もコミットしないでください。
 
 ## アクセス解析
 
@@ -106,7 +135,8 @@ Search Consoleに送信するURLは https://konaito.com/sitemap.xml です。サ
 3. `source-coverage.json` のURL・日時・件数を更新します
 4. 下の「本文の更新手順」の形式で本文を書き出し、`python3 scripts/import-article-bodies.py --add export.json` で取り込みます。`--add` は新しい作品の本文だけを書き、既存の本文は変えません。既存の作品IDが含まれると中断します
 5. `social-card-titles.json` に改行を指定し、[カードを再生成](tools/social-cards/README.md)します
-6. ビルド、検証、`tests/` と `tools/social-cards` のテストを実行します
+6. noteかXに見出し画像があれば、上の「見出し画像」の手順で取り込みます
+7. ビルド、検証、`tests/` と `tools/social-cards` のテストを実行します
 
 本文は掲載元の先頭（note → X → Qiitaの順）の版を使います。先頭でない掲載元の版を本文にしている作品は、`bodySourceUrl` にそのURLを書きます。収録済みの作品にあとから上位の掲載元を足すときは、本文を差し替えないためにこの指定を使います。
 

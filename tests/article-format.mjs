@@ -5,7 +5,7 @@ import {readArticleContent} from '../content-model.mjs';
 import {formatArticleBody,alignReviewedDiagram,cellWidth} from '../article-format.mjs';
 const bodies=readArticleContent(new URL('../',import.meta.url));
 const plain=s=>s.replace(/<[^>]*>/g,'').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&');
-const meaning=s=>plain(s).replace('**受動人間に大きな不満はない。**','受動人間に大きな不満はない。').replace(/\\\((n|n\^2|e\^t)\\\)/g,(_,x)=>x.replace('^','')).replace(/[\s┌┐└┘─│]/g,'');
+const meaning=s=>plain(s.replaceAll('<summary>図の元の文（Mermaid）</summary>','')).replace('**受動人間に大きな不満はない。**','受動人間に大きな不満はない。').replace(/\\\((n|n\^2|e\^t)\\\)/g,(_,x)=>x.replace('^','')).replace(/[\s┌┐└┘─│]/g,'');
 const source=b=>b.id==='lean-p-np'?b.html.replaceAll('$','').replaceAll('\\cdot','·'):b.html;
 for(const b of bodies){assert.equal(meaning(formatArticleBody(b)),meaning(source(b)),`${b.id}: prose, numbers and diagram labels preserved`);}
 const lean=formatArticleBody(bodies.find(b=>b.id==='lean-p-np'));
@@ -26,6 +26,14 @@ assert.deepEqual([...new Set(box.split('\n').map(cellWidth))],[52],'All outer di
 const sequence=[...knowledge.matchAll(/<pre class="text-diagram"[^>]*>([\s\S]*?)<\/pre>/g)].map(m=>plain(m[1])).find(t=>t.startsWith('エージェント'));
 assert.equal(cellWidth('◀▶'),4,'Bundled font triangle advances are two Latin cells');
 for(const line of sequence.split('\n').filter(s=>s.startsWith('    │')&&s.lastIndexOf('│')>4))assert.equal(cellWidth(line.slice(0,line.lastIndexOf('│'))),37,'Sequence arrows and right lifeline share a column');
+const grok=bodies.find(b=>b.id==='grokbot-task-app');
+const drawn=formatArticleBody(grok);
+assert.equal((drawn.match(/class="diagram-figure"/g)||[]).length,1);
+assert.ok(drawn.includes(grok.html.match(/<pre><code class="language-mermaid">[\s\S]*?<\/code><\/pre>/)[0]),'The original Mermaid text stays available');
+const svg=fs.readFileSync(new URL('../assets/media/grokbot-task-app-sequence.svg',import.meta.url),'utf8');
+assert.ok(!/<(?:script|foreignObject)\b|@import|url\(\s*['"]?https?:/i.test(svg),'The committed diagram runs and loads nothing');
+const unreviewed='<pre><code class="language-mermaid">graph TD\n a--&gt;b</code></pre>';
+assert.equal(formatArticleBody({id:'other',sourceUrl:'https://qiita.com/konaito/items/x',html:unreviewed}),unreviewed);
 const unchanged='unrecognized diagram\n│ text';assert.equal(alignReviewedDiagram(unchanged),unchanged);
 for(const font of JSON.parse(fs.readFileSync(new URL('../assets/fonts/manifest.json',import.meta.url)))){
  const bytes=fs.readFileSync(new URL('../assets/fonts/'+font.file,import.meta.url));

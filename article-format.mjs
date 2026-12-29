@@ -1,6 +1,7 @@
 // Presentation repairs only. The verified imported HTML remains unchanged on disk.
 // Never infer numbers, rewrite prose, or parse arbitrary math/HTML here.
 import {createHash} from 'node:crypto';
+import {mermaidDiagrams,mermaidPattern,mermaidSources} from './article-diagrams.mjs';
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const decode=s=>s.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"').replaceAll('&#39;',"'").replaceAll('&amp;','&');
 // Noto Sans Mono's left/right filled triangles also occupy two Latin cells.
@@ -57,5 +58,13 @@ export function formatArticleBody(body){
       .replace(new RegExp(String.raw`<p>\$\$<br>\s*${formula}<br>\s*\$\$</p>`,'g'),(_,f)=>`<p><span class="inline-math">${math(f)}</span></p>`)
       .replace(new RegExp(String.raw`\$${formula}\$`,'g'),(_,f)=>`<span class="inline-math">${math(f)}</span>`)).join('');
   }
-  return html;
+  return renderMermaid(html);
+}
+
+function renderMermaid(html){
+  return html.replace(mermaidPattern,whole=>{
+    const diagram=mermaidDiagrams[mermaidSources(whole)[0].hash];
+    if(!diagram)return whole;
+    return `<figure class="diagram-figure"><div class="diagram-scroll" tabindex="0" role="group" aria-label="シーケンス図（横にスクロールできます）"><img src="../../media/${diagram.file}" width="${diagram.width}" height="${diagram.height}" alt="${diagram.alt}" loading="lazy" decoding="async"></div><details class="diagram-source"><summary>図の元の文（Mermaid）</summary>${whole}</details></figure>`;
+  });
 }

@@ -55,3 +55,4 @@ await import('./tests/months.mjs');
 await import('./tests/live-compare.mjs');
 await import('./tests/header-images.mjs');
 await import('./tests/diagrams.mjs');
+await import('./tests/month-art.mjs');

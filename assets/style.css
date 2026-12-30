@@ -48,6 +48,7 @@ select,input{font:inherit}
 .dateline h2{font-size:clamp(30px,3vw,36px);font-weight:700;letter-spacing:-.04em;line-height:1.35}
 .edition-meta{display:flex;gap:14px;margin-top:8px;color:var(--muted);font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.5}
 .edition-meta span+span{border-left:1px solid #c3c7cd;padding-left:14px}
+.edition-header picture{display:contents}
 .skyline{display:block;width:54%;height:auto;min-width:0}
 
 .article-entry{min-width:0;scroll-margin-top:64px}
@@ -248,7 +249,7 @@ article.reading-page{max-width:none}
 .dateline{padding:16px 0 26px}
 .dateline h2{font-size:26px}
 .edition-meta{font-size:12px;gap:8px}.edition-meta span+span{padding-left:8px}
-.skyline{position:absolute;left:43%;bottom:0;width:68%;max-width:400px;z-index:0}
+.skyline{width:200px;margin-left:12px}
 .latest-list{padding-top:20px}
 .latest-list .entry-lead:has(.entry-thumb){grid-template-columns:minmax(0,1fr);gap:14px}
 .latest-list .entry-lead .entry-title{font-size:21px}
@@ -263,6 +264,8 @@ article.reading-page{max-width:none}
 .article-body .text-diagram,.article-body .text-diagram code{font-size:12px}
 .publication-chart-help{font-size:11px}
 }
+@media(min-width:600px) and (max-width:759px){.edition-header{display:block;min-height:0}.dateline{padding:16px 0 8px}.skyline{width:100%;margin-left:0}}
+@media(min-width:760px) and (max-width:1279px){.skyline{width:604px;margin-left:16px}}
 .balanced-title{word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:balance}
 @media(max-width:959px){html{scroll-padding-top:60px}.article-entry,.month-section{scroll-margin-top:0}}
 /* While filtering, results start right under the status line. */

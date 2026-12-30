@@ -8,6 +8,7 @@ import { formatArticleBody } from './article-format.mjs';
 import { renderPublicationChart } from './publication-chart.mjs';
 import { groupByMonth } from './month-model.mjs';
 import { readHeaderImages } from './header-images.mjs';
+import { renderCover } from './thumbnail.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const read=name=>fs.readFileSync(path.join(root,name),'utf8');
 const config=JSON.parse(read('site.config.json'));
@@ -48,6 +49,12 @@ const titleHTML=a=>{
   if(!entry || entry.title!==a.title || entry.phrases.join('')!==a.title) throw new Error(`Stale Japanese title phrases: ${a.id}`);
   return entry.phrases.map(esc).join('<wbr>');
 };
+const cardTitles=JSON.parse(read('social-card-titles.json'));
+const covers=new Map();
+const coverFor=a=>{
+  if(!covers.has(a.id))covers.set(a.id,renderCover(a,titlePhrases[a.id].phrases,cardTitles[a.id]));
+  return covers.get(a.id);
+};
 const articlePath=id=>`articles/${id}/`;
 const themePath=category=>`themes/${category}/`;
 const articleHref=a=>bodyById.has(a.id)?local(articlePath(a.id)):a.primarySourceUrl;
@@ -64,12 +71,16 @@ const imageTag=(image,sizes,{eager=false,large=false,alt=''}={})=>{
   const fallback=large?image.large:image.small;
   return `<img src="${assetPath(`headers/${fallback.file}`)}" srcset="${set}" sizes="${sizes}" width="${fallback.width}" height="${fallback.height}" alt="${esc(alt)}" loading="${eager?'eager':'lazy'}" decoding="async">`;
 };
+// The text title sits next to every list picture, so the frame stays out of the tab order and silent.
+const thumbLink=(a,sizes,options)=>{
+  const image=headerImages.get(a.id);
+  return `<a class="entry-thumb${image?'':' entry-tile'}"${image?'':` data-tile="${esc(a.primaryCategory)}"`} href="${esc(articleHref(a))}" tabindex="-1" aria-hidden="true">${image?imageTag(image,sizes,options):coverFor(a)}</a>`;
+};
 const renderEntry=(a,{heading='h3',number=null,lead=false,eager=false}={})=>{
   const sourceLinks=a.sources.map(source=>`<a class="source-link" href="${esc(source.url)}" target="_blank" rel="noopener noreferrer"${source.publishedAtVerified?` title="公開日：${esc(date(source.publishedAt))}（日本時間）"`:''} aria-label="${esc(a.title)}を${esc(source.label||source.platform)}で読む">${esc(source.label||source.platform)}</a>`).join('<span class="source-divider" aria-hidden="true">/</span>');
-  const image=headerImages.get(a.id);
   // Keep in step with the frame widths in assets/style.css; heading h4 is a month section, h3 with a number is the latest month.
   const sizes=lead?`(max-width: 759px) calc(100vw - 36px), ${heading==='h4'?'390px':'610px'}`:number?'(max-width: 599px) calc(100vw - 36px), (max-width: 959px) 46vw, 355px':'(max-width: 599px) calc(100vw - 36px), 280px';
-  const thumb=`<a class="entry-thumb${image?'':' entry-tile'}"${image?'':` data-tile="${esc(a.primaryCategory)}"`} href="${esc(articleHref(a))}" tabindex="-1" aria-hidden="true">${image?imageTag(image,sizes,{large:lead,eager}):`<span>${esc(categoryNames[a.primaryCategory])}</span>`}</a>`;
+  const thumb=thumbLink(a,sizes,{large:lead,eager});
   const prefix=number?`<span class="entry-number" aria-hidden="true">${String(number).padStart(2,'0')}</span>`:'';
   return `<article class="article-entry${lead?' entry-lead':''}" id="${esc(a.id)}" data-categories="${esc(a.categories.join(' '))}" data-title="${esc(a.title)}" data-month="${a.earliestPublishedAt.slice(0,7)}">${thumb}<div class="entry-content"><time datetime="${esc(a.earliestPublishedAt)}" title="最初の公開日（日本時間）">${esc(date(a.earliestPublishedAt))}</time><${heading} class="entry-title balanced-title">${prefix}<a href="${esc(articleHref(a))}">${titleHTML(a)}</a></${heading}><p class="entry-summary">${esc(a.summary)}</p><p class="entry-categories" aria-label="カテゴリ">${[a.primaryCategory,...a.categories.filter(category=>category!==a.primaryCategory)].map(category=>esc(categoryNames[category])).join('<span aria-hidden="true"> / </span>')}</p><div class="source-links" aria-label="掲載元"><span class="source-caption">掲載元${a.sources.length>1?`（${a.sources.length}）`:''}</span>${sourceLinks}</div></div></article>`;
 };
@@ -146,7 +157,7 @@ for(let idx=0;idx<readableArticles.length;idx++){
   for(let offset=1;offset<group.length && relatedArticles.length<3;offset++){
     relatedArticles.push(group[(pos+offset)%group.length]);
   }
-  const related=relatedArticles.map(target=>`<li><a href="${esc(local(articlePath(target.id)))}">${esc(target.title)}</a><p>${esc(target.summary)}</p></li>`).join('');
+  const related=relatedArticles.map(target=>`<li>${thumbLink(target,'(max-width: 599px) calc(100vw - 36px), 240px')}<div><a href="${esc(local(articlePath(target.id)))}">${esc(target.title)}</a><p>${esc(target.summary)}</p></div></li>`).join('');
   const newerArticle=idx>0?readableArticles[idx-1]:null;
   const olderArticle=idx<readableArticles.length-1?readableArticles[idx+1]:null;
   const pagerItems=[
@@ -155,7 +166,7 @@ for(let idx=0;idx<readableArticles.length;idx++){
   ].filter(Boolean).join('');
   const pager=pagerItems?`<nav class="article-pager" aria-label="前後の記事">${pagerItems}</nav>`:'';
   const headerImage=headerImages.get(a.id);
-  const figure=headerImage?`<div class="header-image">${imageTag(headerImage,'(max-width: 759px) 100vw, 740px',{eager:true,large:true,alt:headerImage.alt})}</div>`:'';
+  const figure=headerImage?`<div class="header-image">${imageTag(headerImage,'(max-width: 759px) 100vw, 740px',{eager:true,large:true,alt:headerImage.alt})}</div>`:`<div class="header-cover entry-tile" data-tile="${esc(a.primaryCategory)}" aria-hidden="true">${coverFor(a)}</div>`;
   const toc=body.toc?.length?`<details class="table-of-contents"><summary>目次</summary><ol>${body.toc.filter(h=>h.level<=3).map(h=>`<li class="toc-level-${h.level}"><a href="#${esc(h.id)}">${esc(h.text)}</a></li>`).join('')}</ol></details>`:'';
   const source=body.sourceUrl;
   const revisedDate=a.siteModifiedTimestamp?jstDate(a.siteModifiedTimestamp):null;

@@ -58,15 +58,19 @@ select,input{font:inherit}
 .entry-summary{margin-top:8px;color:var(--body);font-size:15px;line-height:1.85}
 .entry-thumb{display:block;overflow:hidden;border-radius:6px;background:var(--wash);aspect-ratio:1.91/1}
 .entry-thumb img{display:block;width:100%;height:100%;object-fit:contain}
-/* Works without a picture get a cover of the same size, with a motif per theme so a run of them does not read as empty boxes. */
-.entry-tile{container-type:inline-size;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:8px;padding:0 7% 7%;color:var(--ink);font-size:12px;font-weight:800;line-height:1.3}
-.entry-tile span{position:relative;font-size:clamp(16px,7.5cqw,30px);letter-spacing:-.02em;white-space:nowrap}
-.entry-tile::before{content:"";width:11cqw;height:max(3px,1.2cqw);background:var(--signal)}
-.entry-tile::after{content:"";position:absolute;top:0;right:0;width:100%;height:62%;--mark:#d3d7dc}
-.entry-tile[data-tile="work"]::after{background:linear-gradient(var(--mark) 1px,transparent 1px) 0 0/100% 8cqw,linear-gradient(90deg,var(--mark) 1px,transparent 1px) 0 0/8cqw 100%;-webkit-mask-image:linear-gradient(225deg,#000 10%,transparent 62%);mask-image:linear-gradient(225deg,#000 10%,transparent 62%)}
-.entry-tile[data-tile="life"]::after{background:radial-gradient(circle at 78% 58%,#f6b7a5 0 9cqw,transparent calc(9cqw + 1px)),radial-gradient(circle at 78% 58%,transparent 0 13cqw,var(--mark) calc(13cqw + 1px) calc(13cqw + 2px),transparent calc(13cqw + 3px) 18cqw,var(--mark) calc(18cqw + 1px) calc(18cqw + 2px),transparent calc(18cqw + 3px))}
-.entry-tile[data-tile="society"]::after{left:auto;width:52%;right:7cqw;background:linear-gradient(var(--mark),var(--mark)) 0 100%/7cqw 34% no-repeat,linear-gradient(var(--mark),var(--mark)) 9cqw 100%/7cqw 62% no-repeat,linear-gradient(var(--mark),var(--mark)) 18cqw 100%/7cqw 46% no-repeat,linear-gradient(var(--mark),var(--mark)) 27cqw 100%/7cqw 80% no-repeat,linear-gradient(var(--mark),var(--mark)) 36cqw 100%/7cqw 58% no-repeat}
-.entry-tile[data-tile="experiment"]::after{background:radial-gradient(circle,#c3c8cf 0 .75cqw,transparent calc(.75cqw + 1px)) 0 0/5.5cqw 5.5cqw;-webkit-mask-image:linear-gradient(225deg,#000 14%,transparent 60%);mask-image:linear-gradient(225deg,#000 14%,transparent 60%)}
+/* Works without a picture get a drawn cover in the same frame. thumbnail.mjs sets the title lines. */
+.entry-tile svg{display:block;width:100%;height:100%;font-family:var(--font);fill:var(--ink);letter-spacing:0;text-rendering:geometricPrecision}
+.entry-tile{--ground:#f5f6f7;--mark:var(--muted)}
+.entry-tile[data-tile="work"]{--ground:#e8f1fb;--mark:#517eaa}
+.entry-tile[data-tile="life"]{--ground:#fbeaf0;--mark:#aa617c}
+.entry-tile[data-tile="society"]{--ground:#f0ebf9;--mark:#80669f}
+.entry-tile[data-tile="experiment"]{--ground:#e5f4ed;--mark:#4f826b}
+.cover-ground{fill:var(--ground)}
+.cover-mark{fill:var(--mark)}
+.cover-theme{font-size:15px;font-weight:700}
+.cover-title{font-weight:800}
+.cover-signal{fill:var(--signal)}
+.cover-brand{font-size:16px;font-weight:850}
 .entry-categories{margin-top:10px;font-size:12px;line-height:1.7;color:var(--muted)}
 .entry-categories span{padding:0 4px}
 .source-links{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px;margin-top:4px;font-size:13px}
@@ -152,6 +156,7 @@ article.reading-page{max-width:none}
 .table-of-contents li a{display:block;padding:10px 0}
 .table-of-contents .toc-level-3{padding-left:1em;font-size:13px}
 .reading-page .table-of-contents a{color:var(--ink)}
+.header-cover{margin-top:28px;max-width:300px;aspect-ratio:1.91/1;border-radius:6px;overflow:hidden}
 .header-image{margin-top:28px;border-radius:6px;overflow:hidden;background:var(--wash)}
 .header-image img{display:block;width:100%;height:auto}
 .reading-end{max-width:var(--reader)}
@@ -161,7 +166,8 @@ article.reading-page{max-width:none}
 .reading-end li{padding:14px 0;border-bottom:1px solid var(--line)}
 .summary-note{font-size:12px;color:var(--muted);margin-top:14px}
 .publication-sources span{display:block;color:var(--muted);font-size:12px;margin-top:3px}
-.related-reading li>a{font-weight:650}
+.related-reading li{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
+.related-reading li>div>a{font-weight:650}
 .reading-page .related-reading a{color:var(--ink)}
 .related-reading p{color:var(--muted);font-size:14px;margin-top:4px}
 .article-pager{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:34px;font-size:14px;font-weight:600;line-height:1.65}
@@ -271,29 +277,17 @@ article.reading-page{max-width:none}
 /* While filtering, results start right under the status line. */
 #articles:has(.article-entry[hidden]) .months{margin-top:16px}
 #articles:has(.article-entry[hidden]) .words-head,#articles:has(.article-entry[hidden]) .month-rail .theme-links{display:none}
-/* A month led by a work without a picture sets its title and summary large instead of showing an empty frame. */
-.latest-list .entry-lead:has(.entry-tile),.month-section .entry-lead:has(.entry-tile){display:block}
-.entry-lead:has(.entry-tile) .entry-thumb{display:none}
-.latest-list .entry-lead:has(.entry-tile) .entry-title{font-size:clamp(28px,4.2vw,46px);line-height:1.4;letter-spacing:-.03em}
-.latest-list .entry-lead:has(.entry-tile) .entry-summary{max-width:40em;font-size:18px}
-.month-section .entry-lead:has(.entry-tile) .entry-title{text-wrap:pretty;font-size:clamp(24px,2.8vw,32px);line-height:1.45;letter-spacing:-.02em;margin-top:8px}
-.month-section .entry-lead:has(.entry-tile) .entry-summary{margin-top:12px;font-size:17px;line-height:1.9}
-@media(max-width:759px){
-.latest-list .entry-lead:has(.entry-tile) .entry-summary{font-size:16px}
-.month-section .entry-lead:has(.entry-tile) .entry-summary{font-size:15px}
-}
 /* Phones stack every picture over its text so that neither is squeezed. */
 @media(max-width:599px){
+.related-reading li{grid-template-columns:minmax(0,1fr);gap:12px}
 .latest-list{grid-template-columns:minmax(0,1fr)}
 .month-section .article-entry,.day .article-entry{display:block}
 .month-section .entry-thumb,.day .entry-thumb,.latest-list .article-entry:not(.entry-lead) .entry-thumb{margin-bottom:12px}
 .latest-list .article-entry:not(.entry-lead) .entry-title,.month-section .article-entry:not(.entry-lead) .entry-title,.day .entry-title{font-size:17px}
-.month-section .entry-lead:has(.entry-tile),.latest-list .entry-lead:has(.entry-tile){display:block}
 }
 /* A filtered list is one list: every match takes the same frame, including the month leads. */
 #articles:has(.article-entry[hidden]) .article-entry.article-entry{gap:0;padding:20px 0;border-top:1px solid var(--line)}
 #articles:has(.article-entry[hidden]) .article-entry.article-entry .entry-thumb{margin:0 0 12px}
-#articles:has(.article-entry[hidden]) .article-entry.entry-lead .entry-tile{display:flex}
 #articles:has(.article-entry[hidden]) .article-entry.article-entry .entry-title{font-size:18px;line-height:1.55;letter-spacing:-.01em;margin-top:4px}
 #articles:has(.article-entry[hidden]) .article-entry.article-entry .entry-summary{max-width:none;margin-top:8px;font-size:14px;line-height:1.8}
 @media(min-width:600px){

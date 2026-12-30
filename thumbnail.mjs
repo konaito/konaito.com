@@ -1,0 +1,141 @@
+// Covers for works without a header picture, drawn as inline SVG so one layout scales to every frame.
+import {categoryNames} from './article-model.mjs';
+
+export const cover={width:382,height:200,padding:24,minSize:19.5,maxLines:4};
+const measure=cover.width-2*cover.padding;
+const maxSizes=[44,42,28.5,22];
+const lineHeight=1.3;
+// Lines this close to the edge are pinned to the measure with textLength, so a wider device font cannot spill.
+const pinFrom=measure*.88;
+
+const esc=value=>String(value).replace(/[&<>"']/g,character=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
+
+// Advance widths in em, rounded up from common bold gothic fonts.
+export function textWidth(text){
+  let width=0;
+  for(const character of text){
+    if(character===' ')width+=.3;
+    else if(/[mwMW@]/.test(character))width+=.95;
+    else if(/[ijlI.,:;'|!()[\]]/.test(character))width+=.4;
+    else if(/[A-Z]/.test(character))width+=.74;
+    else if(/[\u0021-\u024f]/.test(character))width+=.63;
+    else width+=1;
+  }
+  return width;
+}
+
+const afterPunctuation=/[、。！？!?」』）〜：]$/;
+const beforePunctuation=/^\s*(?:——|──|—|〜|（|#)/;
+const forbiddenStart=/^[、。，．！？!?」』）】・ーぁぃぅぇぉっゃゅょァィゥェォッャュョ々]/;
+const forbiddenEnd=/[「『（【]$/;
+
+// Break ranks: 0 hand-picked or punctuation, 1 phrase, 2 word space, 4 nakaguro or equals, 8 anywhere.
+function breakPoints(title,phrases,preferred){
+  const points=new Map();
+  const add=(index,rank)=>{if(index>0&&index<title.length&&!(points.get(index)<=rank))points.set(index,rank);};
+  let offset=0;
+  for(const phrase of phrases){
+    offset+=phrase.length;
+    add(offset,afterPunctuation.test(title.slice(0,offset))||beforePunctuation.test(title.slice(offset))?0:1);
+  }
+  let search=0;
+  for(const line of (preferred||'').split(/\n|<br\s*\/?>/i).map(part=>part.trim()).filter(Boolean)){
+    const found=title.indexOf(line,search);
+    if(found<0)continue;
+    search=found+line.length;
+    add(found,0);add(search,0);
+  }
+  for(const match of title.matchAll(/[、。！？]|(?=〜|——)/g)){
+    const index=match.index+match[0].length;
+    if(!forbiddenStart.test(title.slice(index)))add(index,1);
+  }
+  for(const match of title.matchAll(/ +/g))add(match.index,2);
+  for(const match of title.matchAll(/[・＝=]/g))add(match.index+1,4);
+  return points;
+}
+
+// A stretch that no line can hold may also break between any two characters that Japanese typesetting allows.
+function addForcedBreaks(title,points){
+  const edges=[0,...[...points.keys()].sort((a,b)=>a-b),title.length];
+  for(let i=1;i<edges.length;i++){
+    if(textWidth(title.slice(edges[i-1],edges[i]).trim())*cover.minSize<=measure)continue;
+    for(let index=edges[i-1]+1;index<edges[i];index++){
+      const before=title.slice(0,index),rest=title.slice(index);
+      const head=before.match(/[A-Za-z0-9]*$/)[0],tail=rest.match(/^[A-Za-z0-9]*/)[0];
+      // A word stays whole unless no line could ever hold it.
+      if(forbiddenStart.test(rest)||forbiddenEnd.test(before)||head&&tail&&textWidth(head+tail)*cover.minSize<=measure)continue;
+      points.set(index,8);
+    }
+  }
+  return points;
+}
+
+const breakCost={0:0,1:10,2:24,4:60,8:200};
+
+// The most even split into exactly `count` lines, preferring the better break ranks.
+function split(title,points,count){
+  const edges=[0,...[...points.keys()].sort((a,b)=>a-b),title.length];
+  const target=textWidth(title)/count;
+  const memo=new Map();
+  const solve=(start,left)=>{
+    const key=`${start}:${left}`;
+    if(memo.has(key))return memo.get(key);
+    let best=null;
+    for(let end=start+1;end<edges.length;end++){
+      const line=title.slice(edges[start],edges[end]).trim();
+      const width=textWidth(line);
+      if(width*cover.minSize>measure)break;
+      const last=end===edges.length-1;
+      if(!line||(left===1)!==last)continue;
+      const rest=last?{cost:0,lines:[]}:solve(end,left-1);
+      if(!rest)continue;
+      const cost=rest.cost+(width-target)**2+(last?0:breakCost[points.get(edges[end])]);
+      if(!best||cost<best.cost)best={cost,lines:[line,...rest.lines]};
+    }
+    memo.set(key,best);
+    return best;
+  };
+  return solve(0,count)?.lines??null;
+}
+
+// Fewer lines win unless another line makes the type clearly larger.
+function fit(title,points){
+  let chosen=null;
+  for(let count=1;count<=cover.maxLines;count++){
+    const lines=split(title,points,count);
+    if(!lines)continue;
+    const size=Math.floor(Math.min(maxSizes[count-1],measure/Math.max(...lines.map(textWidth)))*10)/10;
+    if(!chosen||size>chosen.size*1.12)chosen={lines,size};
+  }
+  return chosen;
+}
+
+export function layoutTitle(title,phrases=[title],preferred=''){
+  const points=addForcedBreaks(title,breakPoints(title,phrases,preferred));
+  const full=fit(title,points);
+  if(full)return {...full,truncated:false};
+  // A subtitle is dropped whole before anything is cut in the middle of a list or sentence.
+  const subtitles=[...title.matchAll(/——|──|—|〜/g)].map(match=>match.index).slice(0,1);
+  const cuts=[...subtitles,...[...points].sort(([a,rankA],[b,rankB])=>rankA-rankB||b-a).map(([index])=>index)];
+  for(const index of cuts){
+    const kept=title.slice(0,index).replace(/[\s、。〜—─:：-]+$/,'');
+    if(textWidth(kept)*cover.minSize<measure/2)continue;
+    const shortened=`${kept}…`;
+    const result=fit(shortened,new Map([...points].filter(([point])=>point<kept.length)));
+    if(result)return {...result,truncated:true};
+  }
+  throw new Error(`Title cannot be set on a cover: ${title}`);
+}
+
+export function renderCover(article,phrases,preferred){
+  const {lines,size}=layoutTitle(article.title,phrases,preferred);
+  const step=size*lineHeight;
+  const first=104-step*lines.length/2+step/2+size*.36;
+  const number=value=>Number(value.toFixed(1));
+  const title=lines.map((line,index)=>{
+    const estimate=textWidth(line)*size;
+    const pin=estimate>pinFrom?` textLength="${number(Math.min(estimate,measure))}" lengthAdjust="spacingAndGlyphs"`:'';
+    return `<text class="cover-title" x="${cover.padding}" y="${number(first+step*index)}" font-size="${size}"${pin}>${esc(line)}</text>`;
+  }).join('');
+  return `<svg class="cover" viewBox="0 0 ${cover.width} ${cover.height}" focusable="false"><rect class="cover-ground" width="100%" height="100%"/><rect class="cover-mark" x="24" y="21" width="10" height="10"/><text class="cover-theme" x="41" y="31.5">${esc(categoryNames[article.primaryCategory])}</text>${title}<path class="cover-rule" d="M24 168h334v3H24z"/><path class="cover-signal" d="M24 168h36v3H24z"/><text class="cover-brand" x="358" y="189" text-anchor="end">konaito</text></svg>`;
+}

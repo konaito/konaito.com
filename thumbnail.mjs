@@ -1,26 +1,20 @@
 // Covers for works without a header picture, drawn as inline SVG so one layout scales to every frame.
 import {categoryNames} from './article-model.mjs';
 
-export const cover={width:382,height:200,padding:24,minSize:19.5,maxLines:4};
+export const cover={width:382,height:200,padding:24,minSize:19,maxLines:4};
 const measure=cover.width-2*cover.padding;
 const maxSizes=[44,42,28.5,22];
 const lineHeight=1.3;
 // Lines this close to the edge are pinned to the measure with textLength, so a wider device font cannot spill.
-const pinFrom=measure*.88;
+const pinFrom=measure*.8;
 
 const esc=value=>String(value).replace(/[&<>"']/g,character=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
 
-// Advance widths in em, rounded up from common bold gothic fonts.
+// Advance widths in em of the default bold gothic. Pinned lines absorb what other fonts add.
+const advances=[[/ /,.2],[/[ijlI.,:;'|]/,.26],[/[!frt()[\]-]/,.4],[/[mM]/,.89],[/w/,.83],[/W/,.98],[/[EFJLTZ]/,.6],[/[A-Z]/,.72],[/[0-9]/,.66],[/[\u0021-\u024f]/,.61],[/[—─]/,.9]];
 export function textWidth(text){
   let width=0;
-  for(const character of text){
-    if(character===' ')width+=.3;
-    else if(/[mwMW@]/.test(character))width+=.95;
-    else if(/[ijlI.,:;'|!()[\]]/.test(character))width+=.4;
-    else if(/[A-Z]/.test(character))width+=.74;
-    else if(/[\u0021-\u024f]/.test(character))width+=.63;
-    else width+=1;
-  }
+  for(const character of text)width+=advances.find(([pattern])=>pattern.test(character))?.[1]??1;
   return width;
 }
 
@@ -71,6 +65,11 @@ function addForcedBreaks(title,points){
 }
 
 const breakCost={0:0,1:10,2:24,4:60,8:200};
+const openBrackets=text=>[...text].reduce((depth,character)=>depth+('「『（【'.includes(character)?1:'」』）】'.includes(character)?-1:0),0);
+// A line that runs on past the end of a sentence reads as broken in the wrong place.
+const runsOn=line=>/[。？！?!](?![」』）】]*$)/.test(line);
+// These carry the word before them and do not open a line well.
+const leansBack=/^(?:して|いう|いる|いく|なる|ある|一つ)/;
 
 // The most even split into exactly `count` lines, preferring the better break ranks.
 function split(title,points,count){
@@ -89,7 +88,8 @@ function split(title,points,count){
       if(!line||(left===1)!==last)continue;
       const rest=last?{cost:0,lines:[]}:solve(end,left-1);
       if(!rest)continue;
-      const cost=rest.cost+(width-target)**2+(last?0:breakCost[points.get(edges[end])]);
+      const broken=last?0:breakCost[points.get(edges[end])]+(openBrackets(title.slice(0,edges[end]))>0?60:0)+(leansBack.test(title.slice(edges[end]))?40:0);
+      const cost=rest.cost+(width-target)**2+broken+(runsOn(line)?30:0)+(/、(?!$)/.test(line)?8:0);
       if(!best||cost<best.cost)best={cost,lines:[line,...rest.lines]};
     }
     memo.set(key,best);
@@ -98,21 +98,33 @@ function split(title,points,count){
   return solve(0,count)?.lines??null;
 }
 
+const sizeFor=lines=>Math.floor(Math.min(maxSizes[lines.length-1],measure/Math.max(...lines.map(textWidth)))*10)/10;
+
 // Fewer lines win unless another line makes the type clearly larger.
 function fit(title,points){
   let chosen=null;
   for(let count=1;count<=cover.maxLines;count++){
     const lines=split(title,points,count);
     if(!lines)continue;
-    const size=Math.floor(Math.min(maxSizes[count-1],measure/Math.max(...lines.map(textWidth)))*10)/10;
+    const size=sizeFor(lines);
     if(!chosen||size>chosen.size*1.12)chosen={lines,size};
   }
   return chosen;
 }
 
+// The breaks picked for the social card are kept unless they would shrink the type noticeably.
+function handSet(preferred,title){
+  const lines=(preferred||'').split(/\n|<br\s*\/?>/i).map(part=>part.trim()).filter(Boolean);
+  if(lines.length<2||lines.length>cover.maxLines||lines.join('').replace(/\s/g,'')!==title.replace(/\s/g,''))return null;
+  const size=sizeFor(lines);
+  return size>=cover.minSize?{lines,size}:null;
+}
+
 export function layoutTitle(title,phrases=[title],preferred=''){
   const points=addForcedBreaks(title,breakPoints(title,phrases,preferred));
-  const full=fit(title,points);
+  const automatic=fit(title,points);
+  const hand=handSet(preferred,title);
+  const full=hand&&(!automatic||hand.size>=automatic.size*.85)?hand:automatic;
   if(full)return {...full,truncated:false};
   // A subtitle is dropped whole before anything is cut in the middle of a list or sentence.
   const subtitles=[...title.matchAll(/——|──|—|〜/g)].map(match=>match.index).slice(0,1);

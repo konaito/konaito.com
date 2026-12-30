@@ -67,10 +67,10 @@ select,input{font:inherit}
 .entry-tile[data-tile="experiment"]{--ground:#e5f4ed;--mark:#4f826b}
 .cover-ground{fill:var(--ground)}
 .cover-mark{fill:var(--mark)}
-.cover-theme{font-size:15px;font-weight:700}
+.cover-theme{font-size:17px;font-weight:700}
 .cover-title{font-weight:800}
 .cover-signal{fill:var(--signal)}
-.cover-brand{font-size:16px;font-weight:850}
+.cover-brand{font-size:17px;font-weight:850}
 .entry-categories{margin-top:10px;font-size:12px;line-height:1.7;color:var(--muted)}
 .entry-categories span{padding:0 4px}
 .source-links{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px;margin-top:4px;font-size:13px}

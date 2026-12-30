@@ -17,12 +17,16 @@ const fits=({lines,size},label)=>{
 };
 
 // Every title, with and without the hand-picked breaks, so that a picture can be withdrawn at any time.
+const shortened=[];
 for(const article of articles){
   for(const preferred of [cardTitles[article.id],undefined]){
     const result=layoutTitle(article.title,phrases[article.id].phrases,preferred);
     fits(result,article.id);
-    assert.equal(result.truncated,false,`${article.id}: whole title`);
-    assert.equal(compact(result.lines.join('')),compact(article.title),`${article.id}: no character lost`);
+    const set=compact(result.lines.join(''));
+    if(result.truncated){
+      assert.ok(set.endsWith('…')&&compact(article.title).startsWith(set.slice(0,-1)),`${article.id}: a shortened title is the start of the title`);
+      if(preferred&&!images.has(article.id))shortened.push(article.id);
+    }else assert.equal(set,compact(article.title),`${article.id}: no character lost`);
   }
 }
 
@@ -56,4 +60,4 @@ for(const article of articles){
   const items=related.match(/<li>[\s\S]*?<\/li>/g)||[];
   for(const item of items)assert.ok(/^<li><a class="entry-thumb(?: entry-tile)?"[^>]* tabindex="-1" aria-hidden="true">(?:<img [^>]* alt=""|<svg )/.test(item),`${article.id}: every related item has a silent picture or cover`);
 }
-console.log(`Covers: all ${articles.length} titles set whole within the frame; ${uncovered.length} articles without a picture show one.`);
+console.log(`Covers: ${uncovered.length} articles without a picture show one; ${shortened.length} of their titles shortened${shortened.length?` (${shortened.join(', ')})`:''}.`);

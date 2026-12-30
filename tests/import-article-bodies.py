@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 import unittest
 import subprocess,sys,tempfile
@@ -36,5 +37,25 @@ class ImportTests(unittest.TestCase):
    f.write('[{"sourceUrl":"https://note.com/konaito/n/n873e3164f4d7","html":"<p>x</p>"}]');f.flush()
    run=subprocess.run([sys.executable,module.__file__,'--add',f.name],capture_output=True,text=True)
   self.assertNotEqual(run.returncode,0);self.assertIn('are not replaced',run.stderr)
+ def test_excluded_pictures_do_not_return(self):
+  root=Path(module.__file__).resolve().parents[1]
+  excluded=json.loads((root/'body-image-excludes.json').read_text())
+  export=[]
+  for a in module.ARTICLES:
+   source=a.get('bodySourceUrl') or next(s['url'] for platform in ('note','X','Qiita') for s in a['sources'] if s['platform']==platform)
+   figures=''.join(f'<figure><a href="https://assets.st-note.com/img/{key}.png?width=2000&amp;height=2000"><img src="https://assets.st-note.com/img/{key}.png?width=800"></a><figcaption>説明</figcaption></figure><img src="https://assets.st-note.com/img/{key}.jpg">' for key in excluded.get(a['id'],{}))
+   export.append({'sourceUrl':source,'html':f'<p>本文</p>{figures}<img src="https://example.com/own.png">'})
+  with tempfile.TemporaryDirectory() as d:
+   given,out=Path(d)/'export.json',Path(d)/'out.json'
+   given.write_text(json.dumps(export))
+   subprocess.run([sys.executable,module.__file__,str(given),str(out)],check=True,capture_output=True)
+   bodies={b['id']:b for b in json.loads(out.read_text())}
+  self.assertTrue(excluded)
+  for article_id,keys in excluded.items():
+   body=bodies[article_id]
+   for key in keys:self.assertNotIn(key,json.dumps(body))
+   self.assertEqual(body['images'],['https://example.com/own.png'])
+   self.assertEqual(body['html'].count(f'href="{body["sourceUrl"]}" rel="noopener noreferrer">画像は掲載元の記事で見られます</a>'),2*len(keys))
+   self.assertEqual(body['html'].count('<figcaption>説明</figcaption>'),len(keys))
 
 if __name__=='__main__': unittest.main()

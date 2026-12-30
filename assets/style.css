@@ -275,11 +275,22 @@ article.reading-page{max-width:none}
 .balanced-title{word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:balance}
 .title-keep{white-space:nowrap}
 /* The large titles shrink so that a kept unit still fits a column narrower than 320px. */
-@media(max-width:319px){.article-header h1,.latest-list .entry-lead .entry-title{font-size:19px;letter-spacing:-.05em}}
+@media(max-width:319px){.article-header h1,.latest-list .entry-lead .entry-title,.latest-list .entry-lead:has(.entry-tile) .entry-title{font-size:19px;letter-spacing:-.05em}}
 @media(max-width:959px){html{scroll-padding-top:60px}.article-entry,.month-section{scroll-margin-top:0}}
 /* While filtering, results start right under the status line. */
 #articles:has(.article-entry[hidden]) .months{margin-top:16px}
 #articles:has(.article-entry[hidden]) .words-head,#articles:has(.article-entry[hidden]) .month-rail .theme-links{display:none}
+/* A newest work without a picture leads the home page with its title and summary set large instead of its cover. */
+.latest-list .entry-lead:has(.entry-tile){display:block}
+.latest-list .entry-lead:has(.entry-tile) .entry-thumb{display:none}
+.latest-list .entry-lead:has(.entry-tile) .entry-title{font-size:clamp(28px,4.2vw,46px);line-height:1.4;letter-spacing:-.03em}
+.latest-list .entry-lead:has(.entry-tile) .entry-summary{max-width:40em;font-size:18px}
+/* Below 760px the title follows the column, so that a kept unit of twelve characters still fits. */
+@media(max-width:759px){
+.latest-list .entry-lead:has(.entry-tile) .entry-title{font-size:clamp(19px,(100vw - 36px) / 12,32px)}
+.latest-list .entry-lead:has(.entry-tile) .entry-summary{font-size:16px}
+}
+#articles:has(.article-entry[hidden]) .article-entry.entry-lead .entry-thumb{display:block}
 /* Phones stack every picture over its text so that neither is squeezed. */
 @media(max-width:599px){
 .related-reading li{grid-template-columns:minmax(0,1fr);gap:12px}

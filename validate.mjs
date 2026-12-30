@@ -57,3 +57,4 @@ await import('./tests/header-images.mjs');
 await import('./tests/thumbnails.mjs');
 await import('./tests/diagrams.mjs');
 await import('./tests/month-art.mjs');
+await import('./tests/body-images.mjs');

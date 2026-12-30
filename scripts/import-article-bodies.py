@@ -28,6 +28,24 @@ NOTE_EMBEDS = {re.search(r'/n/(n[a-z0-9]+)$', s['url']).group(1): (SOURCE_TO_PAT
 ALLOWED = set('p br hr h1 h2 h3 h4 h5 h6 ul ol li blockquote pre code strong em b i u s del sub sup a img figure figcaption table thead tbody tfoot tr th td div span details summary dl dt dd'.split())
 DROP = set('script style noscript form button input select textarea nav footer header svg canvas'.split())
 VOID = {'br', 'hr', 'img'}
+EXCLUDED_IMAGES = json.loads((ROOT / 'body-image-excludes.json').read_text())
+
+
+def replace_excluded_images(article):
+    """Swap each listed picture for a link to the source article, in every size of that file."""
+    keys = EXCLUDED_IMAGES.get(article['id'], {})
+    notice = f'<p class="media-fallback"><a href="{html.escape(article["sourceUrl"], quote=True)}" rel="noopener noreferrer">画像は掲載元の記事で見られます</a></p>'
+    body = article['html']
+    for key in keys:
+        name = re.escape(key)
+        body = re.sub(rf'<a\b[^>]*{name}[^>]*>\s*<img\b[^>]*{name}[^>]*>\s*</a>|<img\b[^>]*{name}[^>]*>', lambda _: notice, body)
+        if key in body:
+            raise ValueError(f"Excluded picture is still referenced in {article['id']}: {key}")
+    images = [url for url in article['images'] if not any(key in url for key in keys)]
+    notes = article['notes']
+    if body != article['html']:
+        notes = list(dict.fromkeys(notes + ['Pictures listed in body-image-excludes.json replaced with a link to the source article.']))
+    return {**article, 'html': body, 'images': images, 'notes': notes}
 
 class BodyParser(HTMLParser):
     def __init__(self, source, metadata=None):
@@ -226,7 +244,7 @@ def main():
         text = re.sub(r'\s+', ' ', ''.join(parser.text_parts)).strip()
         if not text:
             raise ValueError(f"Empty article: {item['id']}")
-        result.append({
+        result.append(replace_excluded_images({
             'id': item['id'], 'sourceUrl': item['sourceUrl'],
             'sourceTitle': item.get('sourceTitle', original['title']),
             'html': sanitized, 'textLength': len(text),
@@ -235,7 +253,7 @@ def main():
             'extractedAt': item.get('extractedAt'),
             'notes': list(dict.fromkeys(parser.notes)),
             'sourceEdited': any(s.get('edited') is True and s.get('platform')==original['sources'][0]['platform'] for s in item.get('metadata',{}).get('sources',[])),
-        })
+        }))
     if len(args)>1:
         Path(args[1]).write_text(json.dumps(result, ensure_ascii=False, indent=2)+'\n')
     else:

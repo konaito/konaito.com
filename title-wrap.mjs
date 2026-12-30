@@ -44,3 +44,10 @@ export function titleUnits(phrases){
   for(const pattern of cuts)units=units.flatMap(unit=>em(unit)>unitLimit?cutAt(unit,matches(unit,pattern)):[unit]);
   return units;
 }
+
+// Every title column holds this many full-width characters. A longer unit must be free to wrap inside itself,
+// and Latin capitals, m and w are counted as full width because they nearly are.
+const keepLimit=12;
+const widest=text=>em(text.replace(/[A-Z@%&mw]/g,'全'));
+export const titleMarkup=(phrases,escape)=>titleUnits(phrases).map(unit=>
+  `<span class="title-unit${widest(unit)<=keepLimit?' title-keep':''}">${escape(unit)}</span>`).join('<wbr>');

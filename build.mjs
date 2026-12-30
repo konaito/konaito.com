@@ -9,7 +9,7 @@ import { renderPublicationChart } from './publication-chart.mjs';
 import { groupByMonth } from './month-model.mjs';
 import { readHeaderImages } from './header-images.mjs';
 import { renderCover } from './thumbnail.mjs';
-import { titleUnits } from './title-wrap.mjs';
+import { titleMarkup } from './title-wrap.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const read=name=>fs.readFileSync(path.join(root,name),'utf8');
 const config=JSON.parse(read('site.config.json'));
@@ -48,7 +48,7 @@ const titlePhrases=JSON.parse(read('title-phrases.json'));
 const titleHTML=a=>{
   const entry=titlePhrases[a.id];
   if(!entry || entry.title!==a.title || entry.phrases.join('')!==a.title) throw new Error(`Stale Japanese title phrases: ${a.id}`);
-  return titleUnits(entry.phrases).map(unit=>`<span class="title-unit">${esc(unit)}</span>`).join('<wbr>');
+  return titleMarkup(entry.phrases,esc);
 };
 const cardTitles=JSON.parse(read('social-card-titles.json'));
 const covers=new Map();

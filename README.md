@@ -32,7 +32,7 @@ python3 -m http.server 8080 --directory dist
 - 記事別カード画像: `assets/og/`
 - 画像内のタイトル改行: `social-card-titles.json`
 - 日本語見出しの分節: `title-phrases.json`
-- 一覧と記事ページの題名で折ってよい位置: `title-wrap.mjs`。分節をまとめ直して折れない単位にします。題名の文字列は変わりません
+- 一覧と記事ページの題名で折ってよい位置: `title-wrap.mjs`。分節をまとめ直して単位にし、欄に入る単位は途中で折りません。欄より長い単位は中で折り返します。題名の文字列は変わりません
 - 見出し画像の無い記事のサムネイル: `thumbnail.mjs`
 - カード再生成・テスト: [tools/social-cards/README.md](tools/social-cards/README.md)
 - 公開済み出典の検証用一覧: `source-coverage.json`

@@ -36,7 +36,7 @@ const contexts=title=>{
 };
 
 function measure(cases){
-  const frames=cases.map(({width,title})=>({width,html:`<!doctype html><meta charset="utf-8"><style>${style}</style><body><main id="main-content">${contexts(title)}</main>`}));
+  const frames=cases.map(({width,title})=>({width,html:`<!doctype html><meta charset="utf-8"><style>${style}</style><body data-page="article"><main class="shell" id="main-content">${contexts(title)}</main>`}));
   const script=`const frames=${JSON.stringify(frames).replaceAll('<','\\u003c')};
 const results=frames.map(({width,html})=>{
   const frame=document.body.appendChild(document.createElement('iframe'));
@@ -45,7 +45,9 @@ const results=frames.map(({width,html})=>{
   return {scroll:doc.documentElement.scrollWidth,client:doc.documentElement.clientWidth,titles:[...doc.querySelectorAll('.balanced-title')].map(element=>{
     const link=element.querySelector('a')||element;
     const tops=new Set([...link.querySelectorAll('.title-unit')].flatMap(unit=>{const range=doc.createRange();range.selectNodeContents(unit);return [...range.getClientRects()].map(rect=>Math.round(rect.top));}));
-    return {text:link.textContent,lines:tops.size};
+    const column=element.closest('h1,h3,div').getBoundingClientRect().right;
+    const spills=[...link.querySelectorAll('.title-unit')].some(unit=>[...unit.getClientRects()].some(rect=>rect.right>column+.5));
+    return {text:link.textContent,lines:tops.size,spills};
   })};
 });
 document.querySelector('pre').textContent=encodeURIComponent(JSON.stringify(results));`;
@@ -67,10 +69,11 @@ test('only a unit that every column can hold is kept on one line',()=>{
 });
 
 test('a unit longer than its column wraps inside it; a shorter one stays whole',{skip:chrome?false:'no local Chrome (set CHROME_PATH)'},()=>{
-  const cases=[256,320,390].flatMap(width=>[...long,...whole].map(text=>({width,title:[text]})));
+  const cases=[256,299,300,312,320,390].flatMap(width=>[...long,...whole].map(text=>({width,title:[text]})));
   const results=measure(cases);
   const overflowing=results.map((result,i)=>({...cases[i],scroll:result.scroll,client:result.client})).filter(result=>result.scroll>result.client);
   assert.deepEqual(overflowing,[]);
+  assert.deepEqual(results.flatMap((result,i)=>result.titles.some(title=>title.spills)?[`${cases[i].width} ${cases[i].title}`]:[]),[]);
   results.forEach((result,i)=>{
     assert.equal(result.titles.length,3);
     for(const title of result.titles)assert.equal(title.text,cases[i].title.join(''));

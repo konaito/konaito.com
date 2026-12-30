@@ -9,6 +9,7 @@ import { renderPublicationChart } from './publication-chart.mjs';
 import { groupByMonth } from './month-model.mjs';
 import { readHeaderImages } from './header-images.mjs';
 import { renderCover } from './thumbnail.mjs';
+import { titleMarkup } from './title-wrap.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const read=name=>fs.readFileSync(path.join(root,name),'utf8');
 const config=JSON.parse(read('site.config.json'));
@@ -47,7 +48,7 @@ const titlePhrases=JSON.parse(read('title-phrases.json'));
 const titleHTML=a=>{
   const entry=titlePhrases[a.id];
   if(!entry || entry.title!==a.title || entry.phrases.join('')!==a.title) throw new Error(`Stale Japanese title phrases: ${a.id}`);
-  return entry.phrases.map(esc).join('<wbr>');
+  return titleMarkup(entry.phrases,esc);
 };
 const cardTitles=JSON.parse(read('social-card-titles.json'));
 const covers=new Map();
@@ -157,7 +158,7 @@ for(let idx=0;idx<readableArticles.length;idx++){
   for(let offset=1;offset<group.length && relatedArticles.length<3;offset++){
     relatedArticles.push(group[(pos+offset)%group.length]);
   }
-  const related=relatedArticles.map(target=>`<li>${thumbLink(target,'(max-width: 599px) calc(100vw - 36px), 240px')}<div><a href="${esc(local(articlePath(target.id)))}">${esc(target.title)}</a><p>${esc(target.summary)}</p></div></li>`).join('');
+  const related=relatedArticles.map(target=>`<li>${thumbLink(target,'(max-width: 599px) calc(100vw - 36px), 240px')}<div><a class="balanced-title" href="${esc(local(articlePath(target.id)))}">${titleHTML(target)}</a><p>${esc(target.summary)}</p></div></li>`).join('');
   const newerArticle=idx>0?readableArticles[idx-1]:null;
   const olderArticle=idx<readableArticles.length-1?readableArticles[idx+1]:null;
   const pagerItems=[

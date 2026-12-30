@@ -71,6 +71,35 @@ const runsOn=line=>/[。？！?!](?![」』）】]*$)/.test(line);
 // These carry the word before them and do not open a line well.
 const leansBack=/^(?:して|いう|いる|いく|なる|ある|一つ)/;
 
+const subtitleDash=/——|──|—|〜|-(?=[^-]+-$)/;
+const nameWord=/[A-ZÀ-Ö][A-Za-zÀ-ÿ]*$/;
+
+// How much a break cuts through something that belongs together. Zero means it does not.
+function breakFlaw(title,index){
+  const before=title.slice(0,index).trimEnd(),after=title.slice(index).trimStart();
+  // An English name is best kept whole; if it has to break, right after its first word.
+  if(/^\s|\s$/.test(title.slice(index-1,index+1))&&nameWord.test(before)&&/^[A-ZÀ-Ö]/.test(after))
+    return /[A-Za-zÀ-ÿ]\s+[A-ZÀ-Ö][A-Za-zÀ-ÿ]*$/.test(before)?2:1;
+  // A negated verb before a noun modifies it.
+  if(/(?:ない|なかった)$/.test(before)&&/^[\p{Script=Han}\p{Script=Katakana}A-Z]/u.test(after))return 2;
+  return 0;
+}
+
+// A subtitle starts or ends a line; running into one hides where the title turns.
+function lineFlaws(title,lines){
+  const dash=title.match(subtitleDash)?.[0];
+  let search=0,flaws=0;
+  for(const [i,line] of lines.entries()){
+    const start=title.indexOf(line.replace(/…$/,''),search);
+    search=start+line.length;
+    if(i&&start>0)flaws+=breakFlaw(title,start);
+    if(runsOn(line))flaws+=1;
+    const at=dash?line.indexOf(dash):-1;
+    if(at>0&&start+at===title.indexOf(dash)&&line.slice(at+dash.length).trim())flaws+=2;
+  }
+  return flaws;
+}
+
 // The most even split into exactly `count` lines, preferring the better break ranks.
 function split(title,points,count){
   const edges=[0,...[...points.keys()].sort((a,b)=>a-b),title.length];
@@ -89,7 +118,8 @@ function split(title,points,count){
       const rest=last?{cost:0,lines:[]}:solve(end,left-1);
       if(!rest)continue;
       const broken=last?0:breakCost[points.get(edges[end])]+(openBrackets(title.slice(0,edges[end]))>0?60:0)+(leansBack.test(title.slice(edges[end]))?40:0);
-      const cost=rest.cost+(width-target)**2+broken+(runsOn(line)?30:0)+(/、(?!$)/.test(line)?8:0);
+      const flawed=1000*lineFlaws(title,[line])+(last?0:1000*breakFlaw(title,edges[end]));
+      const cost=rest.cost+(width-target)**2+broken+flawed+(runsOn(line)?30:0)+(/、(?!$)/.test(line)?8:0);
       if(!best||cost<best.cost)best={cost,lines:[line,...rest.lines]};
     }
     memo.set(key,best);
@@ -107,7 +137,8 @@ function fit(title,points){
     const lines=split(title,points,count);
     if(!lines)continue;
     const size=sizeFor(lines);
-    if(!chosen||size>chosen.size*1.12)chosen={lines,size};
+    const flaws=lineFlaws(title,lines);
+    if(!chosen||flaws<chosen.flaws||flaws===chosen.flaws&&size>chosen.size*1.12)chosen={lines,size,flaws};
   }
   return chosen;
 }
@@ -124,8 +155,10 @@ export function layoutTitle(title,phrases=[title],preferred=''){
   const points=addForcedBreaks(title,breakPoints(title,phrases,preferred));
   const automatic=fit(title,points);
   const hand=handSet(preferred,title);
-  const full=hand&&(!automatic||hand.size>=automatic.size*.85)?hand:automatic;
-  if(full)return {...full,truncated:false};
+  const handFlaws=hand?lineFlaws(title,hand.lines):0;
+  const keepHand=hand&&(!automatic||handFlaws<automatic.flaws||handFlaws===automatic.flaws&&hand.size>=automatic.size*.85);
+  const full=keepHand?hand:automatic;
+  if(full)return {lines:full.lines,size:full.size,truncated:false};
   // A subtitle is dropped whole before anything is cut in the middle of a list or sentence.
   const subtitles=[...title.matchAll(/——|──|—|〜/g)].map(match=>match.index).slice(0,1);
   const cuts=[...subtitles,...[...points].sort(([a,rankA],[b,rankB])=>rankA-rankB||b-a).map(([index])=>index)];
@@ -134,7 +167,7 @@ export function layoutTitle(title,phrases=[title],preferred=''){
     if(textWidth(kept)*cover.minSize<measure/2)continue;
     const shortened=`${kept}…`;
     const result=fit(shortened,new Map([...points].filter(([point])=>point<kept.length)));
-    if(result)return {...result,truncated:true};
+    if(result)return {lines:result.lines,size:result.size,truncated:true};
   }
   throw new Error(`Title cannot be set on a cover: ${title}`);
 }

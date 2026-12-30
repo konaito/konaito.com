@@ -270,9 +270,12 @@ article.reading-page{max-width:none}
 .article-body .text-diagram,.article-body .text-diagram code{font-size:12px}
 .publication-chart-help{font-size:11px}
 }
-@media(min-width:600px) and (max-width:759px){.edition-header{display:block;min-height:0}.dateline{padding:16px 0 8px}.skyline{width:100%;margin-left:0}}
+@media(min-width:600px) and (max-width:759px){.skyline{width:min(400px,100% - 190px)}}
 @media(min-width:760px) and (max-width:1279px){.skyline{width:604px;margin-left:16px}}
 .balanced-title{word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:balance}
+.title-keep{white-space:nowrap}
+/* The large titles shrink so that a kept unit still fits a column narrower than 320px. */
+@media(max-width:319px){.article-header h1,.latest-list .entry-lead .entry-title{font-size:19px;letter-spacing:-.05em}}
 @media(max-width:959px){html{scroll-padding-top:60px}.article-entry,.month-section{scroll-margin-top:0}}
 /* While filtering, results start right under the status line. */
 #articles:has(.article-entry[hidden]) .months{margin-top:16px}

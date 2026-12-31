@@ -53,4 +53,4 @@ assert.equal(compareLive('index.html',b(titled),b(titled.replace('<link',agent.s
 assert.equal(compareLive('index.html',b(titled),b(titled.replace('<script>',agent[0]+'<script>').replace('<link',agent.slice(1).join('')+'<link'))),null,'A split run fails');
 const unplaced='<head></head>';
 assert.equal(compareLive('index.html',b(unplaced),b(unplaced.replace('</head>',four+'</head>'))),null,'A page without a canonical link accepts no addition');
-console.log('Live comparison: exact,Cloudflare robots and agent meta additions, and missing or changed content passed.');
+console.log('Live comparison: exact, Cloudflare robots and agent meta additions, and missing or changed content passed.');

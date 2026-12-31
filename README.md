@@ -23,7 +23,7 @@ python3 -m http.server 8080 --directory dist
 - 原文を変えない表示補正: `article-format.mjs`（X本文の改行、文字図、確認済みの数式記法）
 - トップページ: `template-index.html`
 - 月の決め方: `month-model.mjs`
-- 見出し画像: `assets/headers/`、`header-images.json`、`header-image-excludes.json`
+- 一覧と記事の画像: `image-source.mjs`、`assets/headers/`、`header-images.json`、`header-image-excludes.json`
 - Mermaidの図: `article-diagrams.mjs` と `assets/media/`（759px以下と960〜1119pxは縦長の版）、改行位置と余白は `tools/mermaid/layouts.mjs`、再生成は `node tools/mermaid/render.mjs`
 - 公開後の確認: `node scripts/check-live.mjs https://konaito.com`
 - 公開の折れ線グラフ: `publication-chart.mjs`（最初の検証済み公開日時を横軸、作品の通し番号を縦軸に使用）
@@ -33,7 +33,7 @@ python3 -m http.server 8080 --directory dist
 - 画像内のタイトル改行: `social-card-titles.json`
 - 日本語見出しの分節: `title-phrases.json`
 - 一覧と記事ページの題名で折ってよい位置: `title-wrap.mjs`。分節をまとめ直して単位にし、欄に入る単位は途中で折りません。欄より長い単位は中で折り返します。題名の文字列は変わりません
-- 見出し画像の無い記事のサムネイル: `thumbnail.mjs`
+- 画像の無い記事の札: `thumbnail.mjs`
 - カード再生成・テスト: [tools/social-cards/README.md](tools/social-cards/README.md)
 - 公開済み出典の検証用一覧: `source-coverage.json`
 - 公開ワークフロー: `.github/workflows/pages.yml`
@@ -94,35 +94,55 @@ python3 -m http.server 8080 --directory dist
 
 山、遠くの松、雲、かすみ、地面の草むらは背景で、特定の記事はありません。
 
-## 見出し画像
+## 一覧と記事の画像
 
-noteとXの見出し画像を一覧と記事ページに出します。画像は掲載先から直接読み込まず、変換して `assets/headers/` にコミットしたものを配ります。通常のビルドに追加パッケージは要りません。画像の無い作品には、下の「見出し画像の無い記事のサムネイル」を出します。一覧の画像の枠の幅を `assets/style.css` で変えるときは、`build.mjs` の `sizes` もそろえます。
+作品ごとの画像は、次の順で決めます。
 
-記事を足すときは次のコマンドで取り込みます。macOSの `sips` を使います。
+1. 掲載元の見出し画像(noteの `data.eyecatch`、Xの記事カバー)
+2. 無ければ、元記事のページが持つOGP画像。note、Qiita、Xの順に試します
+3. OGP画像も取れなければ、ビルドがテーマ名と題名と「konaito」を入れた札を作ります
+
+`header-image-excludes.json` に外した記録がある作品は、札にします。アクセスを拒否した掲載先(HTTP 401、403、429、451)には、別の方法で取りに行きません。
+
+画像は掲載先から直接読み込まず、変換して `assets/headers/` にコミットしたものを配ります。一覧用は幅720px、記事ページ用は幅1120pxまでです。切り抜きや書き足しはせず、位置情報などのメタデータを消します。通常のビルドとCIは外部へ取りに行かず、追加パッケージも要りません。一覧の画像の枠の幅を `assets/style.css` で変えるときは、`build.mjs` の `sizes` もそろえます。
+
+記事を足すときは次のコマンドで取り込みます。上の順を自動で試し、画像が無ければ何も足さず、理由を表示します。macOSの `sips` を使います。
 
 ```sh
 node scripts/import-header-image.mjs <article-id>
 node scripts/import-header-image.mjs <article-id> --platform X
+node scripts/import-header-image.mjs <article-id> --ogp
+node scripts/import-header-image.mjs <article-id> --platform X --source <画像のURL>
 ```
 
-noteは `data.eyecatch`、Xは `api.fxtwitter.com` の記事カバーを取ります。Qiitaの自動生成画像は使いません。記事ページの代替テキストは `--alt` で指定します。画像の中の文が題名と違うときに、その文を書きます。同じなら指定しません。一覧の画像は見出しの隣に出るので空にします。noteのみんなのフォトギャラリーの画像は、取り込みの時点で止まります。
+`--ogp` は見出し画像の手順を飛ばします。`--source` は、前に取得した画像のURLを直接指定します。記事ページの代替テキストは `--alt` で指定します。画像の中の文が題名と違うときに、その文を書きます。同じなら指定しません。一覧の画像は見出しの隣に出るので空にします。
 
-取り込みは一覧用（幅720px）と記事ページ用（幅1120pxまで）を作り、位置情報などのメタデータを消します。
+コミットする前に画像を目で見てください。publicのリポジトリなので、一度コミットした画像は履歴に残ります。
 
-コミットする前に画像を目で見てください。素材サイトの透かし、他人の作品やキャラクター、本人以外の実在の人物などが写る画像は使いません。そのidと理由を `header-image-excludes.json` に書き、取り込んだファイルと `header-images.json` の項目があれば消します。publicのリポジトリなので、外す画像は一度もコミットしないでください。
+### 画像を1本だけ外して札に戻す
 
-## 見出し画像の無い記事のサムネイル
+1. `header-image-excludes.json` に `"<article-id>": "<理由>"` を書きます
+2. `header-images.json` から同じidの項目を消します
+3. `git rm assets/headers/<article-id>-small.jpg assets/headers/<article-id>-large.jpg` を実行します
+4. `node build.mjs && node validate.mjs` を実行し、mainへマージします
 
-見出し画像の無い作品（取り込んでいない作品と、`header-image-excludes.json` で外した作品）には、ビルドがテーマ名と題名と「konaito」を入れたサムネイルを作ります。一覧、テーマ別ページ、記事ページの冒頭、「あわせて読む」に出ます。画像ファイルは作らず、HTMLに直接書くSVGです。追加の作業は要りません。
+見出し画像とOGP画像のどちらも同じ手順です。サイトからは消えますが、gitの履歴には残ります。
+
+## 題名入りの画像と札
+
+QiitaのOGP画像には題名が描かれているので、札と同じ扱いにします。
+
+- 記事ページの冒頭では、幅300pxまでにします
+- トップの最新の月の先頭がこの扱いの作品なら、画像を出さず、題名と要約を大きく組みます。検索や絞り込みの間は、ほかの記事と同じく画像を出します
+
+札は画像ファイルを作らず、HTMLに直接書くSVGです。一覧、テーマ別ページ、記事ページの冒頭、「あわせて読む」に出ます。
 
 - 比率は見出し画像の枠と同じです。地の色はテーマごとに変え、印の色は公開の折れ線グラフの点の縁と同じです
 - 改行は `social-card-titles.json` の指定を使います。指定どおりだと字が大きく縮む場合と指定が無い場合は、`title-phrases.json` の分節などから自動で選びます。行数は4行までで、行の長さに合わせて字の大きさを変えます
 - 4行に収まらない題名は、副題か文の区切りまでにして「…」を付けます。現在の作品はすべて全文が入ります
 - 英語の名前の中、否定の語と名詞の間、文の区切りや副題の始まりをまたぐ行は避けます。名前が1行に入らないときは、最初の語の後で折ります。この条件を `social-card-titles.json` の指定より守れる改行があれば、そちらを使います
 - 字の幅は文字の種類から見積もります。枠の端に近い行は `textLength` で幅を固定し、ほかの行には幅の余裕を残して、端末の字体の違いではみ出さないようにしています
-- 記事ページでは題名の見出しが真上にあるため、サムネイルを幅300pxまでにします
 - ページ下の「新しい記事」「前の記事」は題名だけです
-- トップの最新の月の先頭だけは、サムネイルを出さず、題名と要約を大きく組みます。検索や絞り込みの間は、ほかの記事と同じくサムネイルを出します
 
 ## アクセス解析
 
@@ -169,7 +189,7 @@ Search Consoleに送信するURLは https://konaito.com/sitemap.xml です。サ
 3. `source-coverage.json` のURL・日時・件数を更新します
 4. 下の「本文の更新手順」の形式で本文を書き出し、`python3 scripts/import-article-bodies.py --add export.json` で取り込みます。`--add` は新しい作品の本文だけを書き、既存の本文は変えません。既存の作品IDが含まれると中断します
 5. `social-card-titles.json` に改行を指定し、[カードを再生成](tools/social-cards/README.md)します
-6. noteかXに見出し画像があれば、上の「見出し画像」の手順で取り込みます。無ければ何もしなくて構いません
+6. `node scripts/import-header-image.mjs <article-id>` で画像を取り込みます。順番は上の「一覧と記事の画像」にあります
 7. ビルド、検証、`tests/` と `tools/social-cards` のテストを実行します
 
 本文は掲載元の先頭（note → X → Qiitaの順）の版を使います。先頭でない掲載元の版を本文にしている作品は、`bodySourceUrl` にそのURLを書きます。収録済みの作品にあとから上位の掲載元を足すときは、本文を差し替えないためにこの指定を使います。

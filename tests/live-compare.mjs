@@ -34,4 +34,23 @@ assert.equal(compareLive('index.html',b(page),b(injected(agent.join('')+'<script
 assert.equal(compareLive('index.html',b(page),b(injected(agent.join('').replace('content="GET"','content="GET" http-equiv="refresh"')))),null,'An extra attribute fails');
 assert.equal(compareLive('index.html',b(page),b(injected(agent.join('')+'\n  '))),null,'Added whitespace fails');
 assert.equal(compareLive('feed.xml',b(page),b(injected(agent.join('')))),null,'Only HTML may carry the agent meta');
-console.log('Live comparison: exact, Cloudflare robots and agent meta additions, and missing or changed content passed.');
+const titled='<head>\n  <title>t</title>\n  <script>a()</script>\n  <style>p{}</style>\n  <link rel="canonical" href="https://konaito.com/">\n</head><body><p>本文</p></body>\n';
+const placed=(marker,extra)=>b(titled.replace(marker,marker+extra));
+const breakout=close=>`<meta name="agent:method" content="</${close}><script>x()</script><${close}>">`;
+const four=agent.join('');
+assert.equal(compareLive('index.html',b(titled),b(titled.replace('<link',four+'<link'))),'without-agent-meta');
+for(const [marker,close] of [['<title>','title'],['<script>','script']]){
+  assert.equal(compareLive('index.html',b(titled),placed(marker,breakout(close))),null,`Markup in the content fails inside <${close}>`);
+  const all=agent.map((tag,i)=>i===2?breakout(close):tag).join('');
+  assert.equal(compareLive('index.html',b(titled),b(titled.replace('<link',all+'<link'))),null,`Markup in the content fails at the known place (</${close}>)`);
+}
+for(const marker of ['<title>','<script>','<style>','</head>','<p>']){
+  assert.equal(compareLive('index.html',b(titled),placed(marker,agent[2])),null,`A known meta after ${marker} fails`);
+  assert.equal(compareLive('index.html',b(titled),placed(marker,four)),null,`The four known meta after ${marker} fail`);
+}
+assert.equal(compareLive('index.html',b(titled),b(titled.replace('<link',[...agent].reverse().join('')+'<link'))),null,'A changed order fails');
+assert.equal(compareLive('index.html',b(titled),b(titled.replace('<link',agent.slice(1).join('')+'<link'))),null,'A missing known meta fails');
+assert.equal(compareLive('index.html',b(titled),b(titled.replace('<script>',agent[0]+'<script>').replace('<link',agent.slice(1).join('')+'<link'))),null,'A split run fails');
+const unplaced='<head></head>';
+assert.equal(compareLive('index.html',b(unplaced),b(unplaced.replace('</head>',four+'</head>'))),null,'A page without a canonical link accepts no addition');
+console.log('Live comparison: exact,Cloudflare robots and agent meta additions, and missing or changed content passed.');

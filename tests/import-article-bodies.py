@@ -1,8 +1,11 @@
+import contextlib
 import importlib.util
+import io
 import json
 from pathlib import Path
 import unittest
 import subprocess,sys,tempfile
+from unittest import mock
 spec=importlib.util.spec_from_file_location('importer',Path(__file__).resolve().parents[1]/'scripts/import-article-bodies.py')
 module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 
@@ -37,9 +40,7 @@ class ImportTests(unittest.TestCase):
    f.write('[{"sourceUrl":"https://note.com/konaito/n/n873e3164f4d7","html":"<p>x</p>"}]');f.flush()
    run=subprocess.run([sys.executable,module.__file__,'--add',f.name],capture_output=True,text=True)
   self.assertNotEqual(run.returncode,0);self.assertIn('are not replaced',run.stderr)
- def test_excluded_pictures_do_not_return(self):
-  root=Path(module.__file__).resolve().parents[1]
-  excluded=json.loads((root/'body-image-excludes.json').read_text())
+ def import_with_excludes(self,excluded):
   export=[]
   for a in module.ARTICLES:
    source=a.get('bodySourceUrl') or next(s['url'] for platform in ('note','X','Qiita') for s in a['sources'] if s['platform']==platform)
@@ -48,14 +49,34 @@ class ImportTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d:
    given,out=Path(d)/'export.json',Path(d)/'out.json'
    given.write_text(json.dumps(export))
-   subprocess.run([sys.executable,module.__file__,str(given),str(out)],check=True,capture_output=True)
-   bodies={b['id']:b for b in json.loads(out.read_text())}
-  self.assertTrue(excluded)
+   with mock.patch.object(module,'EXCLUDED_IMAGES',excluded),mock.patch.object(sys,'argv',['import',str(given),str(out)]),contextlib.redirect_stdout(io.StringIO()):
+    module.main()
+   return {b['id']:b for b in json.loads(out.read_text())}
+ def test_excluded_pictures_do_not_return(self):
+  excluded={'love':{'fixture-first':'試験用','fixture-second':'試験用'}}
+  bodies=self.import_with_excludes(excluded)
   for article_id,keys in excluded.items():
    body=bodies[article_id]
    for key in keys:self.assertNotIn(key,json.dumps(body))
    self.assertEqual(body['images'],['https://example.com/own.png'])
    self.assertEqual(body['html'].count(f'href="{body["sourceUrl"]}" rel="noopener noreferrer">画像は掲載元の記事で見られます</a>'),2*len(keys))
    self.assertEqual(body['html'].count('<figcaption>説明</figcaption>'),len(keys))
+ def test_empty_excludes_keep_every_picture(self):
+  body=self.import_with_excludes({})['love']
+  self.assertEqual(body['images'],['https://example.com/own.png'])
+  self.assertNotIn('画像は掲載元の記事で見られます',body['html'])
+ def test_apply_excludes_to_stored_bodies(self):
+  article={'id':'love','sourceUrl':'https://note.com/konaito/n/n873e3164f4d7','html':'<div><a href="https://example.com/page"><img src="https://example.com/fixture-linked.png"></a></div><img src="https://example.com/own.png">','images':['https://example.com/fixture-linked.png','https://example.com/own.png'],'notes':[]}
+  untouched={**article,'id':'other'}
+  with tempfile.TemporaryDirectory() as d:
+   content=Path(d)/'content';content.mkdir()
+   (content/'parts.json').write_text(json.dumps([article,untouched]))
+   with mock.patch.object(module,'ROOT',Path(d)),mock.patch.object(module,'EXCLUDED_IMAGES',{'love':{'fixture-linked':'試験用'}}),mock.patch.object(sys,'argv',['import','--apply-excludes']),contextlib.redirect_stdout(io.StringIO()) as printed:
+    module.main()
+   applied,other=json.loads((content/'parts.json').read_text())
+  self.assertEqual(json.loads(printed.getvalue()),{'changedArticles':['love']})
+  self.assertEqual(applied['html'],'<div><p class="media-fallback"><a href="https://note.com/konaito/n/n873e3164f4d7" rel="noopener noreferrer">画像は掲載元の記事で見られます</a></p></div><img src="https://example.com/own.png">')
+  self.assertEqual(applied['images'],['https://example.com/own.png'])
+  self.assertEqual(other,untouched)
 
 if __name__=='__main__': unittest.main()

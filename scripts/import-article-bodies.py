@@ -3,7 +3,9 @@
 
 Usage: python3 scripts/import-article-bodies.py export.json [article-content.json]
        python3 scripts/import-article-bodies.py --add export.json
+       python3 scripts/import-article-bodies.py --apply-excludes
 --add imports only works that have no body yet and leaves existing content files untouched.
+--apply-excludes removes the pictures in body-image-excludes.json from the stored bodies without an export.
 The reviewed result is committed; normal builds only require Node.js.
 """
 import datetime
@@ -38,7 +40,7 @@ def replace_excluded_images(article):
     body = article['html']
     for key in keys:
         name = re.escape(key)
-        body = re.sub(rf'<a\b[^>]*{name}[^>]*>\s*<img\b[^>]*{name}[^>]*>\s*</a>|<img\b[^>]*{name}[^>]*>', lambda _: notice, body)
+        body = re.sub(rf'<a\b[^>]*>\s*<img\b[^>]*{name}[^>]*>\s*</a>|<img\b[^>]*{name}[^>]*>', lambda _: notice, body)
         if key in body:
             raise ValueError(f"Excluded picture is still referenced in {article['id']}: {key}")
     images = [url for url in article['images'] if not any(key in url for key in keys)]
@@ -46,6 +48,16 @@ def replace_excluded_images(article):
     if body != article['html']:
         notes = list(dict.fromkeys(notes + ['Pictures listed in body-image-excludes.json replaced with a link to the source article.']))
     return {**article, 'html': body, 'images': images, 'notes': notes}
+
+def apply_excluded_images():
+    changed = []
+    for part in sorted((ROOT / 'content').glob('*.json')):
+        stored = json.loads(part.read_text())
+        applied = [replace_excluded_images(article) for article in stored]
+        if applied != stored:
+            part.write_text(json.dumps(applied, ensure_ascii=False, indent=2)+'\n')
+            changed += [new['id'] for old, new in zip(stored, applied) if old != new]
+    print(json.dumps({'changedArticles': changed}, ensure_ascii=False))
 
 class BodyParser(HTMLParser):
     def __init__(self, source, metadata=None):
@@ -207,6 +219,9 @@ class BodyParser(HTMLParser):
 
 def main():
     args = sys.argv[1:]
+    if args == ['--apply-excludes']:
+        apply_excluded_images()
+        return
     add = '--add' in args
     if add:
         args.remove('--add')

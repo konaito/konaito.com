@@ -34,10 +34,27 @@ function buildWithoutPictures(dir){
   const manifest=read('header-images.json');
   for(const id of Object.values(ids))delete manifest[id];
   fs.writeFileSync(path.join(site,'header-images.json'),JSON.stringify(manifest));
+  return {ids,html:buildPage(site)};
+}
+
+// Builds a copy of the site in which the newest lead has a picture from the given platform.
+function buildWithPicture(dir,platform){
+  const site=path.join(dir,'site');
+  fs.cpSync(root,site,{recursive:true,filter:source=>!['.git','dist','node_modules'].includes(path.basename(source))});
+  const read=name=>JSON.parse(fs.readFileSync(path.join(site,name),'utf8'));
+  const [latest,older]=groupByMonth(prepareArticles(read('articles.json')));
+  const ids={lead:latest.articles[0].id,second:latest.articles[1]?.id,olderLead:older.articles[0].id};
+  const manifest=read('header-images.json');
+  manifest[ids.lead].platform=platform;
+  fs.writeFileSync(path.join(site,'header-images.json'),JSON.stringify(manifest));
+  return {ids,html:buildPage(site)};
+}
+
+function buildPage(site){
   execFileSync(process.execPath,['build.mjs'],{cwd:site,stdio:'ignore'});
   const html=fs.readFileSync(path.join(site,'dist/index.html'),'utf8');
   const style=fs.readFileSync(path.join(site,'dist/style.css'),'utf8');
-  return {ids,html:html.replace(/<script\b[\s\S]*?<\/script>/g,'').replace(/<link rel="stylesheet"[^>]*>/,()=>`<style>${style}</style>`)};
+  return html.replace(/<script\b[\s\S]*?<\/script>/g,'').replace(/<link rel="stylesheet"[^>]*>/,()=>`<style>${style}</style>`);
 }
 
 function probe({ids,titles},doc){
@@ -118,6 +135,26 @@ test('a newest lead without a picture shows its title and summary large instead 
       assert.equal(filtered.titleSize,18,`${width}: filtered matches share one size`);
       assert.equal(filtered.display,width>=600?'grid':'block',`${width}: filtered matches share one frame`);
       assert.equal(pictured.tile,true,`${width}: a pictured lead shows its picture`);
+    }
+  }finally{
+    fs.rmSync(dir,{recursive:true,force:true});
+  }
+});
+
+test('a newest lead whose picture already shows its title is led by the title, like a drawn cover',{skip:chrome?false:'no local Chrome (set CHROME_PATH)'},()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lead-titled-picture-'));
+  try{
+    const widths=[390,700,1280];
+    const [qiita,note]=['Qiita','note'].map(platform=>{
+      const site=path.join(dir,platform);
+      return render({dir:site,...buildWithPicture(site,platform)},widths);
+    });
+    for(const [i,width] of widths.entries()){
+      assert.equal(qiita[i].alone.tile,false,`${width}: a picture with the title in it is not shown beside the same title`);
+      assert.equal(note[i].alone.tile,true,`${width}: a header picture is shown`);
+      assert.ok(qiita[i].alone.titleSize>note[i].alone.titleSize&&qiita[i].alone.summarySize>note[i].alone.summarySize,`${width}: larger than beside a picture (${qiita[i].alone.titleSize}/${note[i].alone.titleSize})`);
+      assert.equal(qiita[i].filtered.tile,true,`${width}: the picture returns while filtering`);
+      assert.equal(qiita[i].filtered.titleSize,18,`${width}: filtered matches share one size`);
     }
   }finally{
     fs.rmSync(dir,{recursive:true,force:true});

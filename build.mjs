@@ -66,11 +66,13 @@ const person={'@type':'Person','@id':absolute('#author'),name:'内藤剛汰',alt
 const website={'@type':'WebSite','@id':absolute('#website'),url:siteUrl,name:'konaito',alternateName:'konaito — 文章と記録',inLanguage:'ja',publisher:{'@id':person['@id']}};
 const headerImages=readHeaderImages();
 const dist=path.join(root,'dist');
+// Qiita draws the title into its social picture, so those are treated like drawn covers.
+const titled=image=>image.platform==='Qiita';
 // List images sit next to their own heading and stay silent; article pages read out words the title does not have.
 const imageTag=(image,sizes,{eager=false,large=false,alt=''}={})=>{
   const set=[image.small,image.large].map(size=>`${assetPath(`headers/${size.file}`)} ${size.width}w`).join(', ');
   const fallback=large?image.large:image.small;
-  return `<img src="${assetPath(`headers/${fallback.file}`)}" srcset="${set}" sizes="${sizes}" width="${fallback.width}" height="${fallback.height}" alt="${esc(alt)}" loading="${eager?'eager':'lazy'}" decoding="async">`;
+  return `<img${titled(image)?' data-titled':''} src="${assetPath(`headers/${fallback.file}`)}" srcset="${set}" sizes="${sizes}" width="${fallback.width}" height="${fallback.height}" alt="${esc(alt)}" loading="${eager?'eager':'lazy'}" decoding="async">`;
 };
 // The text title sits next to every list picture, so the frame stays out of the tab order and silent.
 const thumbLink=(a,sizes,options)=>{
@@ -167,7 +169,7 @@ for(let idx=0;idx<readableArticles.length;idx++){
   ].filter(Boolean).join('');
   const pager=pagerItems?`<nav class="article-pager" aria-label="前後の記事">${pagerItems}</nav>`:'';
   const headerImage=headerImages.get(a.id);
-  const figure=headerImage?`<div class="header-image">${imageTag(headerImage,'(max-width: 759px) 100vw, 740px',{eager:true,large:true,alt:headerImage.alt})}</div>`:`<div class="header-cover entry-tile" data-tile="${esc(a.primaryCategory)}" aria-hidden="true">${coverFor(a)}</div>`;
+  const figure=headerImage?`<div class="header-image">${imageTag(headerImage,titled(headerImage)?'(max-width: 335px) calc(100vw - 36px), 300px':'(max-width: 759px) 100vw, 740px',{eager:true,large:true,alt:headerImage.alt})}</div>`:`<div class="header-cover entry-tile" data-tile="${esc(a.primaryCategory)}" aria-hidden="true">${coverFor(a)}</div>`;
   const toc=body.toc?.length?`<details class="table-of-contents"><summary>目次</summary><ol>${body.toc.filter(h=>h.level<=3).map(h=>`<li class="toc-level-${h.level}"><a href="#${esc(h.id)}">${esc(h.text)}</a></li>`).join('')}</ol></details>`:'';
   const source=body.sourceUrl;
   const revisedDate=a.siteModifiedTimestamp?jstDate(a.siteModifiedTimestamp):null;

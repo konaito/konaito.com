@@ -41,5 +41,5 @@ for(const [id,image] of shown){
   assert.equal(page.match(/<div class="header-image"><img [^>]* alt="([^"]*)"/)[1],image.alt,`${id}: article image text`);
   assert.notEqual(image.alt,articles.find(a=>a.id===id).title,`${id}: the heading is not read twice`);
 }
-for(const tile of home.match(/<a class="entry-thumb entry-tile"[^>]*>/g))assert.match(tile,/ data-tile="(work|life|society|experiment)"/,'Every cover without a picture names its theme motif');
+for(const tile of home.match(/<a class="entry-thumb entry-tile"[^>]*>/g)??[])assert.match(tile,/ data-tile="(work|life|society|experiment)"/,'Every cover without a picture names its theme motif');
 console.log(`Header images: ${shown.size} shown, ${articles.length-shown.size} tiles, ${Object.keys(excluded).length} excluded, no metadata.`);
